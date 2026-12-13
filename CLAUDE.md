@@ -27,7 +27,7 @@ npm run preview   # Preview production build
 - **Long-form content** (`src/content/journal/`, `src/content/research/`): One Markdown file per entry; schemas are in `src/content.config.ts`
 - **Menu** (`src/menu.ts`): The list of sections, with numbering and locked state. Page headings read from it
 - **Layout** (`src/layouts/BaseLayout.astro`): `<head>`, HUD (back control), the wipe overlay, and the one client script (page transition, menu and quest-log keyboard handling)
-- **Pages** (`src/pages/`): `index` (title screen and menu), `status`, `career`, `projects`, `research/`, `journal/`
+- **Pages** (`src/pages/`): `index` (title screen and menu), `status`, `career`, `projects`, `research/`, `journal/`, `404`
 - **Components** (`src/components/`): `PageHead`, `Reading` (long-form layout shared by journal and research entries), `SocialLinks`, `EmptyState`, `LockIcon`
 - **Styles** (`src/styles/global.css`): Design tokens in `@theme`, then one block of classes per screen
 
@@ -48,6 +48,8 @@ npm run preview   # Preview production build
 - The wipe is a persisted element driven by `data-state` (`idle`, `in`, `covered`, `out`); its durations in `global.css` and the constants at the top of the script must match
 - `.enter` animates the `translate` property, so do not put it on an element that sets `translate` itself; wrap that element instead
 - Animations are disabled under `prefers-reduced-motion`
+- `BaseLayout.astro` emits the canonical URL and the Open Graph / Twitter tags for every page. The preview image `public/og.png` and `public/apple-touch-icon.png` are generated files: edit `scripts/og-card.html` or `public/favicon.svg`, then run `scripts/make-social-images.sh` (macOS and Chrome)
+- CI: `.github/workflows/build.yml` builds every pull request; `deploy.yml` publishes `main` to GitHub Pages
 
 ## Working with Components
 

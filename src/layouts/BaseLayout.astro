@@ -9,9 +9,16 @@ interface Props {
   description?: string;
   /** Where the back control (and Esc) leads. Leave out on the home page. */
   back?: { href: string; label: string };
+  /** Keep the page out of search engines (used by the 404 page). */
+  noindex?: boolean;
 }
 
-const { title, description = siteConfig.description, back } = Astro.props;
+const {
+  title,
+  description = siteConfig.description,
+  back,
+  noindex = false,
+} = Astro.props;
 
 const pageTitle = title
   ? `${title} · ${siteConfig.name}`
@@ -24,6 +31,11 @@ const initials = siteConfig.name
   .map((word) => word[0])
   .join("")
   .toUpperCase();
+
+// Absolute URLs for link previews: crawlers do not resolve relative ones.
+const site = Astro.site ?? Astro.url;
+const canonical = new URL(Astro.url.pathname, site).href;
+const previewImage = new URL("/og.png", site).href;
 
 // The two brand colours come from src/config.ts.
 const brandColors = [
@@ -39,9 +51,37 @@ const brandColors = [
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#080b12" />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <link rel="canonical" href={canonical} />
+      )
+    }
+
+    {/* Link previews (Open Graph is read by LinkedIn, WeChat, Slack, iMessage) */}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={previewImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content={`${siteConfig.name}, ${siteConfig.title}. The site's title screen with its menu.`}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={previewImage} />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
