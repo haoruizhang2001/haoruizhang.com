@@ -1,0 +1,32 @@
+---
+// Calm reading layout shared by journal entries and research files: the
+// game styling stays in the frame, the body is plain long-form type.
+interface Props {
+  kicker: string;
+  meta?: string[];
+  title: string;
+  draft?: boolean;
+}
+
+const { kicker, meta = [], title, draft = false } = Astro.props;
+---
+
+<div class="read">
+  <p class="read__kicker enter">
+    <b>{kicker}</b>
+    {meta.map((item) => <span>{item}</span>)}
+  </p>
+
+  <article class="sheet enter" style="--i:1;--enter-x:0px;--enter-y:28px">
+    {
+      draft && (
+        <p class="sheet__notice">
+          DRAFT · shown in development only, not part of the published site
+        </p>
+      )
+    }
+    <h1 class="display">{title}</h1>
+    <slot name="lead" />
+    <slot />
+  </article>
+</div>

@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHead from "../../components/PageHead.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import { siteConfig } from "../../config";
+import { formatDate, getJournal, readingMinutes } from "../../lib/content";
+
+const entries = await getJournal();
+---
+
+<BaseLayout
+  title="Journal"
+  description={`Posts and notes by ${siteConfig.name}.`}
+  back={{ href: "/", label: "Menu" }}
+>
+  <main class="page">
+    <PageHead section="journal" desc="Posts and notes, newest first." />
+
+    {
+      entries.length > 0 ? (
+        <ul class="entries">
+          {entries.map((entry, i) => (
+            <li class="enter" style={`--i:${i + 2}`}>
+              <a class="entry" href={`/journal/${entry.id}/`}>
+                <span class="entry__date">{formatDate(entry.data.date)}</span>
+                <span class="entry__main">
+                  <span class="entry__title">{entry.data.title}</span>
+                  {entry.data.summary && (
+                    <span class="entry__summary">{entry.data.summary}</span>
+                  )}
+                  <span class="entry__meta">
+                    {readingMinutes(entry.body)} MIN READ
+                    {entry.data.tags.map((tag) => ` #${tag.toUpperCase()}`)}
+                    {entry.data.draft && " · DRAFT"}
+                  </span>
+                </span>
+                <span class="entry__go" aria-hidden="true">▶</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState message="The first entry is not written yet" />
+      )
+    }
+  </main>
+</BaseLayout>

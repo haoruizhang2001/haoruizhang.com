@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a modern, minimalist portfolio template built with Astro and Tailwind CSS v4. It's designed to be easily customizable through a single configuration file while maintaining a clean, professional appearance.
+Personal site of Henry (Haorui) Zhang, built with Astro and Tailwind CSS v4. It is styled as a game menu: the home page is a title screen with a command list, each section is its own page, and pages change with a full-screen wipe. Colours are ink, electric blue and gold.
 
 ## Tech Stack
 
-- **Astro**: Static site generator
-- **Tailwind CSS v4**: Utility-first CSS framework using the new @tailwindcss/vite plugin
+- **Astro**: Static site generator, with `<ClientRouter />` for page transitions and content collections for Markdown
+- **Tailwind CSS v4**: Via the @tailwindcss/vite plugin
 - **TypeScript**: For type-safe configuration
-- **Tabler Icons**: Icon library
+- **Tabler Icons**: Icon library (inlined SVG)
 
 ## Development Commands
 
@@ -23,42 +23,47 @@ npm run preview   # Preview production build
 
 ## Architecture
 
-The project follows a component-based architecture with all customization centralized in `src/config.ts`:
-
-- **Components** (`src/components/`): Individual Astro components for each section (Hero, About, Projects, Experience, Education, Header, Footer)
-- **Main Layout** (`src/pages/index.astro`): Single-page layout that imports all components
-- **Configuration** (`src/config.ts`): Single source of truth for all content and customization
+- **Profile content** (`src/config.ts`): Single source of truth for name, bio, skills, stats, projects, experience and education
+- **Long-form content** (`src/content/journal/`, `src/content/research/`): One Markdown file per entry; schemas are in `src/content.config.ts`
+- **Menu** (`src/menu.ts`): The list of sections, with numbering and locked state. Page headings read from it
+- **Layout** (`src/layouts/BaseLayout.astro`): `<head>`, HUD (back control), the wipe overlay, and the one client script (page transition, menu and quest-log keyboard handling)
+- **Pages** (`src/pages/`): `index` (title screen and menu), `status`, `career`, `projects`, `research/`, `journal/`
+- **Components** (`src/components/`): `PageHead`, `Reading` (long-form layout shared by journal and research entries), `SocialLinks`, `EmptyState`, `LockIcon`
+- **Styles** (`src/styles/global.css`): Design tokens in `@theme`, then one block of classes per screen
 
 ### Key Architectural Decisions
 
-1. **Single Configuration File**: All content is managed through `src/config.ts` to make customization simple
-2. **Conditional Rendering**: Sections automatically hide if their data is removed from the config
-3. **Component Independence**: Each section is a self-contained component that reads from the config
-4. **Accent Color System**: Single `accentColor` in config propagates throughout the site via CSS custom properties
+1. **Single Configuration File**: Profile content is managed through `src/config.ts`
+2. **Conditional Rendering**: A section disappears from the menu when its data is removed from the config. Research and Journal instead stay in the menu as locked slots until they have a published entry
+3. **Drafts**: Entries with `draft: true` show under `npm run dev` only. The two `sample-*.md` files are drafts that demonstrate the layouts
+4. **Accent Color System**: `accentColor` and `secondaryColor` in the config are set on `<html>` as `--color-main` and `--color-pop`; every other colour is a token in `global.css`
+5. **Three levels of styling**: Menu and transitions at full intensity, list pages in between, and reading pages (`Reading.astro`) kept plain so long text stays readable
 
 ## Important Implementation Details
 
-- The site uses Tailwind CSS v4 with the Vite plugin configuration
-- No linting or testing framework is currently configured
-- All components are in `.astro` format (not React/Vue/etc)
-- The project uses IBM Plex Mono font loaded from Google Fonts
-- Social links in the config are all optional and will conditionally render
+- No linting or testing framework is configured
+- All components are `.astro` files (no React/Vue)
+- Fonts from Google Fonts: Barlow Condensed (italic, headings), IBM Plex Mono (interface text), IBM Plex Serif (reading pages), ZCOOL QingKe HuangYou (Chinese labels)
+- The client script in `BaseLayout.astro` runs once; per-page setup happens on `astro:page-load`. `<html>` attributes are replaced on every navigation, so state that must survive goes on the incoming document in `astro:before-swap`
+- The wipe is a persisted element driven by `data-state` (`idle`, `in`, `covered`, `out`); its durations in `global.css` and the constants at the top of the script must match
+- `.enter` animates the `translate` property, so do not put it on an element that sets `translate` itself; wrap that element instead
+- Animations are disabled under `prefers-reduced-motion`
 
 ## Working with Components
 
-When modifying components:
-1. Components read directly from the imported `siteConfig` object
-2. Use Tailwind utility classes for styling
-3. Maintain the existing monospace font aesthetic
+1. Read content from `siteConfig` or the content helpers in `src/lib/content.ts`, not from hard-coded strings
+2. Shared shapes (skewed bars, notched panels, stamps, chips) are classes in `global.css`; use the colour tokens (`var(--color-main)` etc.) rather than literal colours. Tailwind utilities are available for one-off layout
+3. Headings use the `display` class; interface text stays in the monospace font
 4. Use Tabler Icons for consistency with existing icons
 
 ## Configuration Structure
 
 The `src/config.ts` exports a `siteConfig` object with these sections:
-- Basic info: name, title, description, accentColor
+- Basic info: name, title, description, accentColor, secondaryColor
 - Social links: email, linkedin, twitter, github (all optional)
 - aboutMe: string
-- skills: string[]
+- skills: category name -> string[]
+- stats: array of {label, zh, value} for the radar chart on the Status page (optional)
 - projects: array of {name, description, link, skills}
-- experience: array of {company, title, dateRange, bullets}
-- education: array of {school, degree, dateRange, achievements}
+- experience: array of {company, title, dateRange, location, bullets}
+- education: array of {school, degree, dateRange, location, achievements}

@@ -2,7 +2,9 @@ export const siteConfig = {
   name: "Henry (Haorui) Zhang",
   title: "Data Scientist",
   description: "Portfolio website of Henry (Haorui) Zhang - Data Science, AI, and Quantitative Finance",
-  accentColor: "#004F90",
+  // Main colour (the large blue areas) and the highlight colour (gold).
+  accentColor: "#1d5bff",
+  secondaryColor: "#ffc21a",
   social: {
     email: "haoruizhang@berkeley.edu",
     linkedin: "https://www.linkedin.com/in/haorui-zhang/",
@@ -54,7 +56,17 @@ export const siteConfig = {
       "Azure",
     ],
   },
-  
+
+  // Radar chart on the Status page, 0-100. PLACEHOLDER VALUES: replace them
+  // with your own, or delete this block to hide the chart.
+  stats: [
+    { label: "Statistics", zh: "数理", value: 92 },
+    { label: "Machine Learning", zh: "机器学习", value: 90 },
+    { label: "Systems", zh: "工程", value: 80 },
+    { label: "Quant Finance", zh: "金融", value: 86 },
+    { label: "LLM / Agents", zh: "智能体", value: 84 },
+  ],
+
   projects: [
     {
       name: "End-to-End Time-Series Forecasting Pipeline: WTI Crude Oil",

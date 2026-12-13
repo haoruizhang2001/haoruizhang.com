@@ -1,0 +1,118 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Reading from "../../components/Reading.astro";
+import { siteConfig } from "../../config";
+import { formatDate, getResearch } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const files = await getResearch();
+  return files.map((file) => ({
+    params: { slug: file.id },
+    props: { file },
+  }));
+}
+
+const { file } = Astro.props;
+const { Content } = await render(file);
+const { data } = file;
+
+const authors = data.authors.length
+  ? data.authors
+  : [siteConfig.name.replace(/\s*\(.*?\)/, "")];
+const meta = [formatDate(data.date), data.topic?.toUpperCase()].filter(
+  Boolean,
+) as string[];
+const links = (
+  [
+    ["Paper", data.links.paper],
+    ["PDF", data.links.pdf],
+    ["Code", data.links.code],
+    ["Slides", data.links.slides],
+  ] as const
+).filter(([, href]) => href);
+
+// Google Scholar reads these tags to index a paper.
+const pdfUrl = data.links.pdf
+  ? new URL(data.links.pdf, Astro.site ?? Astro.url).href
+  : undefined;
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.summary}
+  back={{ href: "/research/", label: "Research" }}
+>
+  <Fragment slot="head">
+    {
+      !data.draft && (
+        <>
+          <meta name="citation_title" content={data.title} />
+          {authors.map((author) => (
+            <meta name="citation_author" content={author} />
+          ))}
+          <meta
+            name="citation_publication_date"
+            content={formatDate(data.date).replaceAll("-", "/")}
+          />
+          {data.venue && (
+            <meta name="citation_journal_title" content={data.venue} />
+          )}
+          {pdfUrl && <meta name="citation_pdf_url" content={pdfUrl} />}
+        </>
+      )
+    }
+  </Fragment>
+
+  <main class="page">
+    <Reading
+      kicker="RESEARCH 研究"
+      meta={meta}
+      title={data.title}
+      draft={data.draft}
+    >
+      <div class="lead" slot="lead">
+        <div class="lead__row">
+          <span class="lead__by">
+            {authors.join(", ")}
+            {data.venue && ` · ${data.venue}`}
+          </span>
+          <span
+            class:list={[
+              "stamp",
+              "stamp--sheet",
+              data.status === "In progress" && "stamp--solid",
+            ]}
+          >
+            {data.status}
+          </span>
+        </div>
+        {
+          data.figure && (
+            <div class="lead__figure">
+              <span class="lead__num display">{data.figure}</span>
+              <span>{data.figureCaption}</span>
+            </div>
+          )
+        }
+        <p class="lead__abstract">
+          <b>Abstract.</b>
+          {data.summary}
+        </p>
+        {
+          links.length > 0 && (
+            <div class="lead__links">
+              {links.map(([label, href]) => (
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  {label.toUpperCase()} ↗
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      <Content />
+    </Reading>
+  </main>
+</BaseLayout>
