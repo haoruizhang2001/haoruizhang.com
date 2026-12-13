@@ -1,0 +1,177 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHead from "../components/PageHead.astro";
+import { siteConfig } from "../config";
+
+const nameParts = siteConfig.name.match(/^(\S+)\s+\((.+)\)\s+(.+)$/);
+const first = nameParts ? nameParts[1] : siteConfig.name.split(" ")[0];
+const last = nameParts
+  ? nameParts[3]
+  : siteConfig.name.split(" ").slice(1).join(" ");
+const initials = `${first[0] ?? ""}${last[0] ?? ""}`;
+
+const current = siteConfig.experience?.[0];
+const school = siteConfig.education?.[0];
+const fields = [
+  ["Class", siteConfig.title],
+  current && ["Guild", current.company],
+  current && ["Role", current.title],
+  current && ["Base", current.location],
+  school && ["Academy", school.school],
+].filter(Boolean) as [string, string][];
+
+const stats = siteConfig.stats ?? [];
+const skills = Object.entries(siteConfig.skills ?? {});
+
+// Radar geometry
+const SIZE = 340;
+const C = SIZE / 2;
+const R = 112;
+const count = stats.length;
+const point = (i: number, r: number) => {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / count;
+  return [C + r * Math.cos(a), C + r * Math.sin(a)];
+};
+const polygon = (radius: (i: number) => number) =>
+  stats
+    .map((_, i) =>
+      point(i, radius(i))
+        .map((v) => v.toFixed(1))
+        .join(","),
+    )
+    .join(" ");
+const rings = [0.25, 0.5, 0.75, 1].map((f) => polygon(() => R * f));
+const shape = polygon((i) => (R * stats[i].value) / 100);
+const spokes = stats.map((_, i) => point(i, R));
+const dots = stats.map((s, i) => point(i, (R * s.value) / 100));
+const labels = stats.map((s, i) => {
+  const [x, y] = point(i, R + 24);
+  const anchor = Math.abs(x - C) < 8 ? "middle" : x > C ? "start" : "end";
+  return { text: s.zh || s.label, x, y: y + 5, anchor };
+});
+---
+
+<BaseLayout
+  title="Status"
+  description={`About ${siteConfig.name}: background, parameters and skills.`}
+  back={{ href: "/", label: "Menu" }}
+>
+  <main class="page">
+    <PageHead
+      section="status"
+      desc="Character sheet: who I am, where I am based, and what I can do."
+    />
+
+    <div class="status">
+      <section>
+        <div class="panel card enter" style="--i:2">
+          <div class="card__top">
+            <div class="card__badge display" aria-hidden="true">{initials}</div>
+            <div>
+              <p class="label">Player</p>
+              <h2 class="card__name display">{first} {last}</h2>
+            </div>
+          </div>
+          <dl class="fields">
+            {
+              fields.map(([k, v]) => (
+                <>
+                  <dt class="label">{k}</dt>
+                  <dd>{v}</dd>
+                </>
+              ))
+            }
+          </dl>
+        </div>
+
+        {
+          siteConfig.aboutMe && (
+            <div class="dialog enter" style="--i:3">
+              <span class="dialog__name display">{first}</span>
+              <p class="dialog__body">{siteConfig.aboutMe}</p>
+            </div>
+          )
+        }
+      </section>
+
+      <section>
+        {
+          count >= 3 && (
+            <div class="panel params enter" style="--i:3">
+              <svg
+                class="radar"
+                viewBox={`0 0 ${SIZE} ${SIZE}`}
+                role="img"
+                aria-label={`Parameters: ${stats.map((s) => `${s.label} ${s.value}`).join(", ")}`}
+              >
+                {rings.map((points) => (
+                  <polygon class="radar__ring" points={points} />
+                ))}
+                {spokes.map(([x, y]) => (
+                  <line class="radar__ring" x1={C} y1={C} x2={x} y2={y} />
+                ))}
+                <g class="radar__shape">
+                  <polygon points={shape} />
+                  {dots.map(([x, y]) => (
+                    <circle
+                      class="radar__dot"
+                      cx={x}
+                      cy={y}
+                      r="4"
+                      stroke="none"
+                    />
+                  ))}
+                </g>
+                {labels.map((l) => (
+                  <text
+                    class="radar__label zh"
+                    x={l.x}
+                    y={l.y}
+                    text-anchor={l.anchor}
+                  >
+                    {l.text}
+                  </text>
+                ))}
+              </svg>
+
+              <ul>
+                {stats.map((s, i) => (
+                  <li class="stat">
+                    <span class="stat__name">
+                      {s.label}
+                      {s.zh && <span class="zh">{s.zh}</span>}
+                    </span>
+                    <span class="stat__val display">{s.value}</span>
+                    <span class="stat__bar">
+                      <i style={`--v:${s.value}%;--i:${i}`} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        {
+          skills.length > 0 && (
+            <div class="skills enter" style="--i:4">
+              <h2 class="label" style="margin-bottom:12px">
+                Skill set
+              </h2>
+              {skills.map(([category, list]) => (
+                <div class="skillrow">
+                  <h3 class="skillrow__cat label">{category}</h3>
+                  <ul class="skillrow__list">
+                    {list.map((skill) => (
+                      <li class="chip">{skill}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )
+        }
+      </section>
+    </div>
+  </main>
+</BaseLayout>

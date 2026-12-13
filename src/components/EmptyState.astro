@@ -1,0 +1,15 @@
+---
+import LockIcon from "./LockIcon.astro";
+
+interface Props {
+  message: string;
+}
+
+const { message } = Astro.props;
+---
+
+<div class="panel empty enter" style="--i:2">
+  <LockIcon class="empty__lock" />
+  <p class="empty__title display">Locked</p>
+  <p class="label">{message}</p>
+</div>

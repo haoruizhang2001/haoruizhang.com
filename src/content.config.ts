@@ -1,0 +1,46 @@
+import { defineCollection, z } from "astro:content";
+import { glob } from "astro/loaders";
+
+// Journal: posts and notes. One Markdown file per entry in src/content/journal/.
+const journal = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/journal" }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    summary: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+    // Drafts show up in `npm run dev` only, never in the built site.
+    draft: z.boolean().default(false),
+  }),
+});
+
+// Research: papers and ongoing work. One Markdown file per entry in
+// src/content/research/.
+const research = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/research" }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    status: z.enum(["In progress", "Working paper", "Published", "Completed"]),
+    topic: z.string().optional(),
+    // Abstract shown on the card and at the top of the page.
+    summary: z.string(),
+    // Headline result, e.g. figure: "+55%", figureCaption: "lift over baseline".
+    figure: z.string().optional(),
+    figureCaption: z.string().optional(),
+    authors: z.array(z.string()).default([]),
+    venue: z.string().optional(),
+    links: z
+      .object({
+        paper: z.string().optional(),
+        pdf: z.string().optional(),
+        code: z.string().optional(),
+        slides: z.string().optional(),
+      })
+      .default({}),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { journal, research };

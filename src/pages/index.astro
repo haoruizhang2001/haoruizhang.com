@@ -1,39 +1,168 @@
 ---
-import Header from "../components/Header.astro";
-import Hero from "../components/Hero.astro";
-import About from "../components/About.astro";
-import Projects from "../components/Projects.astro";
-import Experience from "../components/Experience.astro";
-import Education from "../components/Education.astro";
-import Footer from "../components/Footer.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+import LockIcon from "../components/LockIcon.astro";
 import { siteConfig } from "../config";
-import "../styles/global.css";
+import { getMenu } from "../menu";
+
+const menu = await getMenu();
+
+// "Henry (Haorui) Zhang" -> first / aka / last
+const nameParts = siteConfig.name.match(/^(\S+)\s+\((.+)\)\s+(.+)$/);
+const first = nameParts ? nameParts[1] : siteConfig.name.split(" ")[0];
+const aka = nameParts ? nameParts[2] : "";
+const last = nameParts
+  ? nameParts[3]
+  : siteConfig.name.split(" ").slice(1).join(" ");
+
+const current = siteConfig.experience?.[0];
+const ticker = Object.values(siteConfig.skills ?? {}).flat();
+
+// Background motif: a deterministic candlestick series (seeded, so the
+// build output is stable).
+const W = 600;
+const H = 220;
+const COUNT = 30;
+let seed = 11;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return (seed - 1) / 2147483646;
+};
+let price = 46;
+const candles = Array.from({ length: COUNT }, (_, i) => {
+  const open = price;
+  const close = Math.min(H - 30, Math.max(18, open + (rand() - 0.36) * 30));
+  const high = Math.max(open, close) + 4 + rand() * 12;
+  const low = Math.min(open, close) - 4 - rand() * 12;
+  price = close;
+  return {
+    x: 8 + (i * (W - 16)) / COUNT,
+    top: H - Math.max(open, close),
+    height: Math.max(3, Math.abs(close - open)),
+    high: H - high,
+    low: H - low,
+    up: close >= open,
+  };
+});
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <meta name="description" content={siteConfig.description} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap"
-      rel="stylesheet"
-    />
-    <title>{siteConfig.name} - {siteConfig.title}</title>
-  </head>
-  <body>
-    <Header />
-    <section>
-      <Hero />
-      <About />
-      <Education />
-      <Experience />
-      <Projects />
+<BaseLayout>
+  <main class="title">
+    <div class="title__dots" aria-hidden="true"></div>
+    <svg
+      class="title__candles"
+      viewBox={`0 0 ${W} ${H}`}
+      fill="none"
+      aria-hidden="true"
+    >
+      {
+        candles.map((c, i) => (
+          <g style={`--i:${i}`}>
+            <line
+              x1={c.x + 6}
+              x2={c.x + 6}
+              y1={c.high}
+              y2={c.low}
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <rect
+              x={c.x}
+              y={c.top}
+              width="12"
+              height={c.height}
+              fill={c.up ? "currentColor" : "var(--color-ground)"}
+              stroke="currentColor"
+              stroke-width="2"
+            />
+          </g>
+        ))
+      }
+    </svg>
+    <div class="title__slab" aria-hidden="true"></div>
+
+    <section class="title__id">
+      <p class="title__eyebrow label enter">Portfolio // Data file 01</p>
+      <h1 class="title__name display">
+        <span class="enter" style="--i:1">{first}</span>
+        {last && <span class="enter is-outline" style="--i:2">{last}</span>}
+      </h1>
+      {
+        aka && (
+          <p class="title__aka enter" style="--i:3">
+            A.K.A. {aka.toUpperCase()}
+          </p>
+        )
+      }
+      <p class="title__role display enter" style="--i:4">{siteConfig.title}</p>
+      {
+        current && (
+          <p class="title__meta enter" style="--i:5">
+            {current.title} @ {current.company} · {current.location}
+          </p>
+        )
+      }
+      <div class="title__social enter" style="--i:6">
+        <SocialLinks />
+      </div>
     </section>
-    <Footer />
-  </body>
-</html>
+
+    <div class="cmd-wrap">
+      <nav aria-label="Main menu">
+        <ul class="cmd" data-menu>
+          {
+            menu.map((item, i) => (
+              <li class="enter" style={`--i:${i + 2}`}>
+                {item.locked ? (
+                  <button
+                    type="button"
+                    class="cmd__item cmd__item--locked"
+                    style={`--i:${i}`}
+                    aria-disabled="true"
+                    data-desc={item.desc}
+                  >
+                    <span class="cmd__no">{item.no}</span>
+                    <span class="cmd__label">{item.label}</span>
+                    <LockIcon class="cmd__lock" strokeWidth={2.4} />
+                    <span class="cmd__zh zh">{item.zh}</span>
+                  </button>
+                ) : (
+                  <a
+                    class="cmd__item"
+                    href={item.href}
+                    style={`--i:${i}`}
+                    data-desc={item.desc}
+                  >
+                    <span class="cmd__no">{item.no}</span>
+                    <span class="cmd__label">{item.label}</span>
+                    <span class="cmd__zh zh">{item.zh}</span>
+                  </a>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <p class="title__desc" aria-live="polite">
+      <span data-desc-out>{menu[0]?.desc}</span>
+    </p>
+    <div class="title__hint" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> SELECT</span>
+      <span><kbd>ENTER</kbd> CONFIRM</span>
+    </div>
+
+    {
+      ticker.length > 0 && (
+        <div class="ticker" aria-hidden="true">
+          <div class="ticker__track">
+            {[...ticker, ...ticker].map((skill) => (
+              <span>{skill.toUpperCase()}</span>
+            ))}
+          </div>
+        </div>
+      )
+    }
+  </main>
+</BaseLayout>

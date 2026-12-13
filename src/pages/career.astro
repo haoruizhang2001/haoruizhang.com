@@ -1,0 +1,144 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHead from "../components/PageHead.astro";
+import { siteConfig } from "../config";
+
+const isActive = (dateRange: string) => /present/i.test(dateRange);
+
+const groups = [
+  {
+    title: "Main quests // Work",
+    quests: (siteConfig.experience ?? []).map((e, i) => ({
+      id: `w${i}`,
+      name: e.company,
+      role: e.title,
+      date: e.dateRange,
+      location: e.location,
+      listTitle: "Objectives",
+      items: e.bullets ?? [],
+      active: isActive(e.dateRange),
+    })),
+  },
+  {
+    title: "Training // Education",
+    quests: (siteConfig.education ?? []).map((e, i) => ({
+      id: `s${i}`,
+      name: e.school,
+      role: e.degree,
+      date: e.dateRange,
+      location: e.location,
+      listTitle: "Rewards",
+      items: e.achievements ?? [],
+      active: isActive(e.dateRange),
+    })),
+  },
+]
+  .filter((group) => group.quests.length > 0)
+  // Entrance order: each heading and row enters one step after the previous.
+  .map(
+    (
+      (row) => (group) => ({
+        ...group,
+        order: ++row,
+        quests: group.quests.map((quest) => ({ ...quest, order: ++row })),
+      })
+    )(1),
+  );
+
+const all = groups.flatMap((g) => g.quests);
+const firstId = all[0]?.id;
+---
+
+<BaseLayout
+  title="Career"
+  description={`Work experience and education of ${siteConfig.name}.`}
+  back={{ href: "/", label: "Menu" }}
+>
+  <main class="page">
+    <PageHead
+      section="career"
+      desc="Quest log. Pick an entry to read its objectives. Arrow keys work too."
+    />
+
+    <div class="qlog">
+      <div role="tablist" aria-orientation="vertical" aria-label="Quests">
+        {
+          groups.map((group) => (
+            <>
+              <h2 class="qlog__group label enter" style={`--i:${group.order}`}>
+                {group.title}
+              </h2>
+              <ul class="qlog__list">
+                {group.quests.map((q) => (
+                  <li class="enter" style={`--i:${q.order}`}>
+                    <button
+                      type="button"
+                      class="quest"
+                      role="tab"
+                      id={`tab-${q.id}`}
+                      data-quest={q.id}
+                      aria-controls={`panel-${q.id}`}
+                      aria-selected={q.id === firstId ? "true" : "false"}
+                      tabindex={q.id === firstId ? 0 : -1}
+                    >
+                      <span
+                        class:list={[
+                          "quest__mark",
+                          q.active && "quest__mark--active",
+                        ]}
+                      />
+                      <span class="quest__name">{q.name}</span>
+                      <span class="quest__date">{q.date}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ))
+        }
+      </div>
+
+      <div class="qlog__detail enter" style="--i:4;--enter-x:36px">
+        {
+          all.map((q) => (
+            <article
+              class="panel qpanel"
+              role="tabpanel"
+              id={`panel-${q.id}`}
+              aria-labelledby={`tab-${q.id}`}
+              data-qpanel={q.id}
+              hidden={q.id !== firstId}
+            >
+              <div class="qpanel__head">
+                <h2 class="qpanel__title display">{q.name}</h2>
+                <span class:list={["stamp", q.active && "stamp--solid"]}>
+                  {q.active ? "Active" : "Cleared"}
+                </span>
+              </div>
+              <p class="qpanel__role">{q.role}</p>
+              <p class="qpanel__meta">
+                <span>{q.date}</span>
+                {q.location && <span>{q.location}</span>}
+              </p>
+
+              <h3 class="qpanel__sub label">{q.listTitle}</h3>
+              {q.items.length > 0 ? (
+                <ul class="qpanel__list">
+                  {q.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="qpanel__empty">
+                  {q.active
+                    ? "Quest in progress. Objectives will be logged on completion."
+                    : "No details logged."}
+                </p>
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </main>
+</BaseLayout>

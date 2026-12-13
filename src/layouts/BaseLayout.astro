@@ -1,0 +1,275 @@
+---
+import { ClientRouter } from "astro:transitions";
+import { siteConfig } from "../config";
+import "../styles/global.css";
+
+interface Props {
+  /** Page title. Leave out on the home page. */
+  title?: string;
+  description?: string;
+  /** Where the back control (and Esc) leads. Leave out on the home page. */
+  back?: { href: string; label: string };
+}
+
+const { title, description = siteConfig.description, back } = Astro.props;
+
+const pageTitle = title
+  ? `${title} · ${siteConfig.name}`
+  : `${siteConfig.name} - ${siteConfig.title}`;
+
+const initials = siteConfig.name
+  .replace(/\(.*?\)/g, "")
+  .split(/\s+/)
+  .filter(Boolean)
+  .map((word) => word[0])
+  .join("")
+  .toUpperCase();
+
+// The two brand colours come from src/config.ts.
+const brandColors = [
+  siteConfig.accentColor && `--color-main:${siteConfig.accentColor}`,
+  siteConfig.secondaryColor && `--color-pop:${siteConfig.secondaryColor}`,
+]
+  .filter(Boolean)
+  .join(";");
+---
+
+<!doctype html>
+<html lang="en" transition:animate="none" style={brandColors}>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=ZCOOL+QingKe+HuangYou&display=swap"
+      rel="stylesheet"
+    />
+    <title>{pageTitle}</title>
+    <slot name="head" />
+    <ClientRouter />
+  </head>
+  <body>
+    <div class="hud">
+      {
+        back ? (
+          <a class="hud__back" href={back.href} data-back>
+            <span aria-hidden="true">◀</span>
+            <span>{back.label.toUpperCase()}</span>
+            <kbd>ESC</kbd>
+          </a>
+        ) : (
+          <span class="hud__brand">
+            <b>{initials}</b> // PORTFOLIO
+          </span>
+        )
+      }
+    </div>
+
+    <slot />
+
+    <div
+      id="wipe"
+      class="wipe"
+      data-state="idle"
+      aria-hidden="true"
+      transition:persist="wipe"
+      transition:animate="none"
+    >
+      <span class="wipe__slab wipe__slab--a"></span>
+      <span class="wipe__slab wipe__slab--b"></span>
+      <span class="wipe__slab wipe__slab--c">
+        <b class="wipe__label display" data-wipe-label></b>
+      </span>
+    </div>
+
+    <script>
+      import { navigate } from "astro:transitions/client";
+
+      const COVER_MS = 440; // slab-in duration plus stagger, see global.css
+      const HOLD_MS = 90; // beat on the destination label before the swap
+      const REVEAL_MS = 480;
+      const ENTER_DELAY_MS = 240; // content waits for the slabs to start leaving
+
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      const segments = (path: string) => path.split("/").filter(Boolean);
+      const wipeEl = () => document.getElementById("wipe");
+
+      /* ---------- page transition ---------- */
+      let revealTimer: number | undefined;
+
+      document.addEventListener("astro:before-preparation", (e) => {
+        const el = wipeEl();
+        if (!el || reduceMotion.matches) return;
+
+        const to = segments(e.to.pathname);
+        const from = segments(e.from.pathname);
+        // Going up a level (to the menu, or from an entry to its list)
+        // plays the wipe in the opposite direction.
+        el.dataset.dir = to.length < from.length ? "back" : "forward";
+        const label = el.querySelector("[data-wipe-label]");
+        if (label) label.textContent = to[0] ?? "Menu";
+
+        const load = e.loader;
+        e.loader = async () => {
+          clearTimeout(revealTimer);
+          el.dataset.state = "in";
+          await Promise.all([load(), wait(COVER_MS + HOLD_MS)]);
+          el.dataset.state = "covered";
+        };
+      });
+
+      document.addEventListener("astro:before-swap", (e) => {
+        // <html> attributes are replaced on swap, so set this on the incoming
+        // document: the new page's entrance waits until the slabs start to
+        // leave.
+        const covered = wipeEl()?.dataset.state === "covered";
+        if (covered) {
+          e.newDocument.documentElement.style.setProperty(
+            "--enter-base",
+            `${ENTER_DELAY_MS}ms`,
+          );
+        }
+
+        const reveal = () => {
+          const el = wipeEl();
+          if (!el || el.dataset.state !== "covered") return;
+          el.dataset.state = "out";
+          revealTimer = window.setTimeout(() => {
+            el.dataset.state = "idle";
+          }, REVEAL_MS + 80);
+        };
+        // Wait for the (instant) view transition to finish, so the reveal
+        // plays on the live page rather than on a snapshot. Capped, so a slow
+        // or skipped transition never leaves the page covered.
+        const done = e.viewTransition?.finished ?? Promise.resolve();
+        Promise.race([done, wait(150)]).then(reveal, reveal);
+      });
+
+      /* ---------- main menu ---------- */
+      let menuItems: HTMLElement[] = [];
+      let menuIndex = 0;
+      let pointerX = -1;
+      let pointerY = -1;
+
+      function setMenu(i: number, focus = true) {
+        if (!menuItems.length) return;
+        menuIndex = (i + menuItems.length) % menuItems.length;
+        menuItems.forEach((el, j) =>
+          el.classList.toggle("is-active", j === menuIndex),
+        );
+        const active = menuItems[menuIndex];
+        const out = document.querySelector("[data-desc-out]");
+        if (out) out.textContent = active.dataset.desc ?? "";
+        try {
+          sessionStorage.setItem("menu-index", String(menuIndex));
+        } catch {}
+        if (focus) active.focus({ preventScroll: true });
+      }
+
+      function initMenu() {
+        menuItems = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-menu] .cmd__item"),
+        );
+        if (!menuItems.length) return;
+        menuItems.forEach((el, i) => {
+          // Only a real pointer move selects an item. Items shift when the
+          // selection changes, and the browser re-fires hover events for
+          // whatever ends up under a resting cursor; without this check that
+          // would steal the selection back from the keyboard.
+          el.addEventListener("pointermove", (e) => {
+            if (e.clientX === pointerX && e.clientY === pointerY) return;
+            pointerX = e.clientX;
+            pointerY = e.clientY;
+            if (i !== menuIndex) setMenu(i);
+          });
+          el.addEventListener("focus", () => {
+            if (i !== menuIndex) setMenu(i, false);
+          });
+          if (el.getAttribute("aria-disabled") === "true") {
+            el.addEventListener("click", () => {
+              el.classList.remove("is-denied");
+              void el.offsetWidth; // restart the shake
+              el.classList.add("is-denied");
+            });
+          }
+        });
+        let saved = 0;
+        try {
+          saved = Number(sessionStorage.getItem("menu-index") ?? 0) || 0;
+        } catch {}
+        if (saved >= menuItems.length) saved = 0;
+        setMenu(saved, matchMedia("(hover: hover)").matches);
+      }
+
+      /* ---------- quest log ---------- */
+      let quests: HTMLElement[] = [];
+
+      function selectQuest(id: string, focus = false) {
+        quests.forEach((q) => {
+          const on = q.dataset.quest === id;
+          q.setAttribute("aria-selected", String(on));
+          q.tabIndex = on ? 0 : -1;
+          if (on && focus) q.focus({ preventScroll: true });
+        });
+        document
+          .querySelectorAll<HTMLElement>("[data-qpanel]")
+          .forEach((p) => (p.hidden = p.dataset.qpanel !== id));
+      }
+
+      function initQuests() {
+        quests = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-quest]"),
+        );
+        quests.forEach((q) =>
+          q.addEventListener("click", () => selectQuest(q.dataset.quest!)),
+        );
+      }
+
+      /* ---------- keyboard ---------- */
+      document.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const step =
+          e.key === "ArrowDown" || e.key === "s"
+            ? 1
+            : e.key === "ArrowUp" || e.key === "w"
+              ? -1
+              : 0;
+
+        if (step && menuItems.length) {
+          e.preventDefault();
+          setMenu(menuIndex + step);
+          return;
+        }
+
+        if (step && quests.length) {
+          e.preventDefault();
+          const i = quests.findIndex(
+            (q) => q.getAttribute("aria-selected") === "true",
+          );
+          const next = quests[(i + step + quests.length) % quests.length];
+          selectQuest(next.dataset.quest!, true);
+          return;
+        }
+
+        if (e.key === "Escape") {
+          const back = document.querySelector("[data-back]");
+          const href = back?.getAttribute("href");
+          if (href) {
+            e.preventDefault();
+            navigate(href);
+          }
+        }
+      });
+
+      document.addEventListener("astro:page-load", () => {
+        initMenu();
+        initQuests();
+      });
+    </script>
+  </body>
+</html>

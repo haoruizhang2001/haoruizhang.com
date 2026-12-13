@@ -1,0 +1,83 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHead from "../../components/PageHead.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import { siteConfig } from "../../config";
+import { getResearch } from "../../lib/content";
+
+const files = await getResearch();
+const fileNo = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+<BaseLayout
+  title="Research"
+  description={`Research by ${siteConfig.name}.`}
+  back={{ href: "/", label: "Menu" }}
+>
+  <main class="page">
+    <PageHead
+      section="research"
+      desc="Research files. Each one carries its status and headline result."
+    />
+
+    {
+      files.length > 0 ? (
+        <div class="files">
+          {files.map((file, i) => (
+            <div
+              class="dossier-wrap enter"
+              style={`--i:${i + 2};--enter-x:0px;--enter-y:28px`}
+            >
+              <article class="panel dossier">
+                <div class="dossier__top">
+                  <p class="dossier__tab label">
+                    File {fileNo(i)}
+                    {file.data.topic && ` // ${file.data.topic}`}
+                    {file.data.draft && " // Draft"}
+                  </p>
+                  <span
+                    class:list={[
+                      "stamp",
+                      file.data.status === "In progress" && "stamp--solid",
+                    ]}
+                  >
+                    {file.data.status}
+                  </span>
+                </div>
+                <h2 class="dossier__title display">{file.data.title}</h2>
+                {file.data.figure && (
+                  <div class="dossier__figure">
+                    <span class="dossier__num display">{file.data.figure}</span>
+                    <span class="dossier__cap">{file.data.figureCaption}</span>
+                  </div>
+                )}
+                <p class="dossier__abstract">{file.data.summary}</p>
+                {file.data.tags.length > 0 && (
+                  <ul class="dossier__tags">
+                    {file.data.tags.map((tag) => (
+                      <li class="chip">{tag}</li>
+                    ))}
+                  </ul>
+                )}
+                <div class="dossier__links">
+                  <a href={`/research/${file.id}/`}>READ FILE ▶</a>
+                  {file.data.links.code && (
+                    <a
+                      href={file.data.links.code}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      CODE ↗
+                    </a>
+                  )}
+                </div>
+              </article>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <EmptyState message="Research files are on the way" />
+      )
+    }
+  </main>
+</BaseLayout>

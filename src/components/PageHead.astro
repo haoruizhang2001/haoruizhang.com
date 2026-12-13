@@ -1,0 +1,28 @@
+---
+import { getMenu, type SectionKey } from "../menu";
+
+interface Props {
+  section: SectionKey;
+  desc?: string;
+}
+
+const { section, desc } = Astro.props;
+const item = (await getMenu()).find((entry) => entry.key === section);
+const no = item?.no ?? "--";
+const title = item?.label ?? section;
+const zh = item?.zh ?? "";
+---
+
+<header class="phead">
+  <div class="phead__shadow enter">
+    <div class="phead__bar">
+      <span class="phead__no">{no}</span>
+      <h1 class="phead__title display">{title}</h1>
+      {zh && <span class="phead__zh zh">{zh}</span>}
+    </div>
+  </div>
+  {desc && <p class="phead__desc enter" style="--i:1">{desc}</p>}
+</header>
+
+<div class="page__dots" aria-hidden="true"></div>
+<div class="page__mark display" aria-hidden="true">{no}</div>
