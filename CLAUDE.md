@@ -69,3 +69,5 @@ The `src/config.ts` exports a `siteConfig` object with these sections:
 - projects: array of {name, description, link, skills}
 - experience: array of {company, title, dateRange, location, bullets}
 - education: array of {school, degree, dateRange, location, achievements}
+
+On the Career page a `dateRange` containing "Present" is stamped Active and one containing "Incoming" is stamped Incoming; anything else is Cleared. The Status page shows the first school that is not incoming.

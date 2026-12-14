@@ -144,7 +144,16 @@ export const siteConfig = {
       ],
     },
   ],
+  // A dateRange containing "Incoming" marks a programme that has not started:
+  // the Career page stamps it "Incoming" and the Status page skips it.
   education: [
+    {
+      school: "George Washington University",
+      degree: "D.Eng. in Artificial Intelligence & Machine Learning",
+      dateRange: "Incoming",
+      location: "Washington, DC",
+      achievements: ["Research focus: the newest trends in AI"],
+    },
     {
       school: "University of California, Berkeley",
       degree: "Master of Analytics",
