@@ -68,6 +68,6 @@ The `src/config.ts` exports a `siteConfig` object with these sections:
 - skills: category name -> string[]
 - stats: array of {label, short, value} for the radar chart on the Status page (`short` is the code printed on the chart). Currently empty, which hides the chart; it shows with three or more entries
 - experience: array of {company, title, dateRange, location, bullets}
-- education: array of {school, degree, dateRange, location, achievements}
+- education: array of {school, degree, dateRange, location, achievements, incoming} (`incoming: true` is optional and marks a programme that has not started)
 
-On the Career page a `dateRange` containing "Present" is stamped Active and one containing "Incoming" is stamped Incoming; anything else is Cleared. The Status page shows the first school that is not incoming.
+On the Career page an entry with `incoming: true` (or a `dateRange` containing "Incoming") is stamped Incoming, a `dateRange` containing "Present" is stamped Active, and anything else is Cleared. The Status page shows the first school that is not incoming.

@@ -1,15 +1,18 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHead from "../components/PageHead.astro";
-import { siteConfig } from "../config";
+import { isIncoming, siteConfig } from "../config";
 
 type QuestState = "active" | "incoming" | "cleared";
 
-const stateOf = (dateRange: string): QuestState =>
-  /present/i.test(dateRange)
-    ? "active"
-    : /incoming/i.test(dateRange)
-      ? "incoming"
+const stateOf = (entry: {
+  dateRange: string;
+  incoming?: boolean;
+}): QuestState =>
+  isIncoming(entry)
+    ? "incoming"
+    : /present/i.test(entry.dateRange)
+      ? "active"
       : "cleared";
 
 const stampLabel: Record<QuestState, string> = {
@@ -35,7 +38,7 @@ const groups = [
       location: e.location,
       listTitle: "Objectives",
       items: e.bullets ?? [],
-      state: stateOf(e.dateRange),
+      state: stateOf(e),
     })),
   },
   {
@@ -47,9 +50,9 @@ const groups = [
       date: e.dateRange,
       location: e.location,
       // Nothing has been earned yet from a programme that has not started.
-      listTitle: stateOf(e.dateRange) === "incoming" ? "Objectives" : "Rewards",
+      listTitle: isIncoming(e) ? "Objectives" : "Rewards",
       items: e.achievements ?? [],
-      state: stateOf(e.dateRange),
+      state: stateOf(e),
     })),
   },
 ]

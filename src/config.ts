@@ -105,13 +105,15 @@ export const siteConfig = {
       ],
     },
   ],
-  // A dateRange containing "Incoming" marks a programme that has not started:
-  // the Career page stamps it "Incoming" and the Status page skips it.
+  // `incoming: true` marks a programme that has not started: the Career page
+  // stamps it "Incoming" and the Status page skips it. Remove the flag once
+  // the programme begins.
   education: [
     {
       school: "The George Washington University",
       degree: "D.Eng. in Artificial Intelligence & Machine Learning",
-      dateRange: "Incoming",
+      dateRange: "Jan 2027 - Dec 2028 (Expected)",
+      incoming: true,
       location: "Washington, DC",
       achievements: ["Research focus: the newest trends in AI"],
     },
@@ -155,3 +157,7 @@ export const siteConfig = {
     },
   ],
 };
+
+/** True for an entry that has not started yet (see `education` above). */
+export const isIncoming = (entry: { dateRange: string; incoming?: boolean }) =>
+  entry.incoming === true || /incoming/i.test(entry.dateRange);

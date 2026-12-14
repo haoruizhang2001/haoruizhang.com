@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHead from "../components/PageHead.astro";
-import { siteConfig } from "../config";
+import { isIncoming, siteConfig } from "../config";
 
 const nameParts = siteConfig.name.match(/^(\S+)\s+\((.+)\)\s+(.+)$/);
 const first = nameParts ? nameParts[1] : siteConfig.name.split(" ")[0];
@@ -12,9 +12,7 @@ const initials = `${first[0] ?? ""}${last[0] ?? ""}`;
 
 const current = siteConfig.experience?.[0];
 // The newest school that has started; an incoming programme is not shown yet.
-const school = siteConfig.education?.find(
-  (e) => !/incoming/i.test(e.dateRange),
-);
+const school = siteConfig.education?.find((e) => !isIncoming(e));
 const fields = [
   ["Class", siteConfig.title],
   current && ["Guild", current.company],
