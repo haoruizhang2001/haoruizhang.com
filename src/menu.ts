@@ -4,7 +4,6 @@ import { getJournal, getResearch } from "./lib/content";
 export type SectionKey =
   | "status"
   | "career"
-  | "projects"
   | "research"
   | "journal";
 
@@ -28,7 +27,6 @@ export async function getMenu(): Promise<MenuItem[]> {
   const hasCareer =
     (siteConfig.experience?.length ?? 0) + (siteConfig.education?.length ?? 0) >
     0;
-  const hasProjects = (siteConfig.projects?.length ?? 0) > 0;
 
   const items: (Omit<MenuItem, "no"> & { show: boolean })[] = [
     {
@@ -48,19 +46,11 @@ export async function getMenu(): Promise<MenuItem[]> {
       show: hasCareer,
     },
     {
-      key: "projects",
-      label: "Projects",
-      href: "/projects/",
-      desc: "Things I have built",
-      locked: false,
-      show: hasProjects,
-    },
-    {
       key: "research",
       label: "Research",
       href: "/research/",
       desc: research.length
-        ? "Research files, status and key results"
+        ? "Research and builds, with status and key results"
         : "Locked: research files are on the way",
       locked: research.length === 0,
       show: true,

@@ -20,9 +20,13 @@ const { data } = file;
 const authors = data.authors.length
   ? data.authors
   : [siteConfig.name.replace(/\s*\(.*?\)/, "")];
-const meta = [formatDate(data.date), data.topic?.toUpperCase()].filter(
-  Boolean,
-) as string[];
+const meta = [
+  data.date && formatDate(data.date),
+  data.topic?.toUpperCase(),
+].filter(Boolean) as string[];
+// Google Scholar reads the citation tags to index a paper, so only papers
+// get them, not finished projects.
+const isPaper = data.status === "Published" || data.status === "Working paper";
 const links = (
   [
     ["Paper", data.links.paper],
@@ -32,7 +36,6 @@ const links = (
   ] as const
 ).filter(([, href]) => href);
 
-// Google Scholar reads these tags to index a paper.
 const pdfUrl = data.links.pdf
   ? new URL(data.links.pdf, Astro.site ?? Astro.url).href
   : undefined;
@@ -45,16 +48,18 @@ const pdfUrl = data.links.pdf
 >
   <Fragment slot="head">
     {
-      !data.draft && (
+      isPaper && !data.draft && (
         <>
           <meta name="citation_title" content={data.title} />
           {authors.map((author) => (
             <meta name="citation_author" content={author} />
           ))}
-          <meta
-            name="citation_publication_date"
-            content={formatDate(data.date).replaceAll("-", "/")}
-          />
+          {data.date && (
+            <meta
+              name="citation_publication_date"
+              content={formatDate(data.date).replaceAll("-", "/")}
+            />
+          )}
           {data.venue && (
             <meta name="citation_journal_title" content={data.venue} />
           )}

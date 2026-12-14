@@ -13,8 +13,13 @@ export async function getJournal() {
   return (await getCollection("journal", visible)).sort(newestFirst);
 }
 
+// Research is ordered by `order` (lowest first), then newest first.
 export async function getResearch() {
-  return (await getCollection("research", visible)).sort(newestFirst);
+  return (await getCollection("research", visible)).sort(
+    (a, b) =>
+      a.data.order - b.data.order ||
+      (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0),
+  );
 }
 
 export const formatDate = (date: Date) => date.toISOString().slice(0, 10);

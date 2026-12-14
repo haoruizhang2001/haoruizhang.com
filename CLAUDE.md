@@ -23,11 +23,11 @@ npm run preview   # Preview production build
 
 ## Architecture
 
-- **Profile content** (`src/config.ts`): Single source of truth for name, bio, skills, stats, projects, experience and education
-- **Long-form content** (`src/content/journal/`, `src/content/research/`): One Markdown file per entry; schemas are in `src/content.config.ts`
+- **Profile content** (`src/config.ts`): Single source of truth for name, bio, skills, stats, experience and education
+- **Long-form content** (`src/content/journal/`, `src/content/research/`): One Markdown file per entry; schemas are in `src/content.config.ts`. Research holds papers, ongoing work and finished projects (there is no separate Projects section; `/projects` redirects to `/research/`)
 - **Menu** (`src/menu.ts`): The list of sections, with numbering and locked state. Page headings read from it
 - **Layout** (`src/layouts/BaseLayout.astro`): `<head>`, HUD (back control), the wipe overlay, and the one client script (page transition, menu and quest-log keyboard handling)
-- **Pages** (`src/pages/`): `index` (title screen and menu), `status`, `career`, `projects`, `research/`, `journal/`, `404`
+- **Pages** (`src/pages/`): `index` (title screen and menu), `status`, `career`, `research/`, `journal/`, `404`
 - **Components** (`src/components/`): `PageHead`, `Reading` (long-form layout shared by journal and research entries), `SocialLinks`, `EmptyState`, `LockIcon`
 - **Styles** (`src/styles/global.css`): Design tokens in `@theme`, then one block of classes per screen
 
@@ -35,9 +35,10 @@ npm run preview   # Preview production build
 
 1. **Single Configuration File**: Profile content is managed through `src/config.ts`
 2. **Conditional Rendering**: A section disappears from the menu when its data is removed from the config. Research and Journal instead stay in the menu as locked slots until they have a published entry
-3. **Drafts**: Entries with `draft: true` show under `npm run dev` only. The two `sample-*.md` files are drafts that demonstrate the layouts
-4. **Accent Color System**: `accentColor` and `secondaryColor` in the config are set on `<html>` as `--color-main` and `--color-pop`; every other colour is a token in `global.css`
-5. **Three levels of styling**: Menu and transitions at full intensity, list pages in between, and reading pages (`Reading.astro`) kept plain so long text stays readable
+3. **Drafts**: Entries with `draft: true` show under `npm run dev` only. The journal `sample-*.md` file is a draft that demonstrates the layout
+4. **Research order and honesty**: Research files sort by `order` (lowest first), then newest `date`; a file without `order` counts as 0, so new work lands above the numbered archive. `date` is optional. Finished projects use status `Completed` and no publication venue (`venue` may name the course or team instead); the Google Scholar citation tags are emitted only for `Published` and `Working paper`
+5. **Accent Color System**: `accentColor` and `secondaryColor` in the config are set on `<html>` as `--color-main` and `--color-pop`; every other colour is a token in `global.css`
+6. **Three levels of styling**: Menu and transitions at full intensity, list pages in between, and reading pages (`Reading.astro`) kept plain so long text stays readable
 
 ## Important Implementation Details
 
@@ -66,7 +67,6 @@ The `src/config.ts` exports a `siteConfig` object with these sections:
 - aboutMe: string
 - skills: category name -> string[]
 - stats: array of {label, short, value} for the radar chart on the Status page (`short` is the code printed on the chart). Currently empty, which hides the chart; it shows with three or more entries
-- projects: array of {name, description, link, skills}
 - experience: array of {company, title, dateRange, location, bullets}
 - education: array of {school, degree, dateRange, location, achievements}
 

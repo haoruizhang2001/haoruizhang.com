@@ -2,7 +2,7 @@
 
 Source for my personal portfolio site, live at **[haoruizhang.com](https://haoruizhang.com)**.
 
-I'm Henry (Haorui) Zhang, a data scientist working across machine learning, LLM/AI systems and quantitative finance. The site is laid out like a game menu: a title screen with a command list, one page per section (status, career, projects, research, journal), and a full-screen wipe between pages. My background, skills, projects, experience and education live in one file, [`src/config.ts`](src/config.ts). Journal posts and research write-ups are Markdown files under [`src/content/`](src/content/).
+I'm Henry (Haorui) Zhang, a data scientist working across machine learning, LLM/AI systems and quantitative finance. The site is laid out like a game menu: a title screen with a command list, one page per section (status, career, research, journal), and a full-screen wipe between pages. My background, skills, experience and education live in one file, [`src/config.ts`](src/config.ts). Journal posts, research write-ups and projects are Markdown files under [`src/content/`](src/content/).
 
 ## Stack
 
@@ -16,14 +16,14 @@ I'm Henry (Haorui) Zhang, a data scientist working across machine learning, LLM/
 
 ```
 src/
-  config.ts            # profile content: name, bio, skills, stats, projects, experience, education
+  config.ts            # profile content: name, bio, skills, stats, experience, education
   content.config.ts    # schemas for the two Markdown collections
   content/
     journal/           # one .md per post
-    research/          # one .md per research file
+    research/          # one .md per research file or project
   menu.ts              # the sections shown on the title screen
   layouts/BaseLayout.astro   # head, page transition, keyboard handling
-  pages/               # index (menu), status, career, projects, research/, journal/, 404
+  pages/               # index (menu), status, career, research/, journal/, 404
   components/          # PageHead, Reading, SocialLinks, EmptyState, LockIcon
   styles/global.css    # design tokens and all component styles
 public/

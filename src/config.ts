@@ -63,45 +63,6 @@ export const siteConfig = {
   // code printed on the chart itself; without it the full label is used.
   stats: [] as { label: string; short?: string; value: number }[],
 
-  projects: [
-    {
-      name: "End-to-End Time-Series Forecasting Pipeline: WTI Crude Oil",
-      description:
-        "Built at UC Berkeley, this project engineered a synchronized multi-frequency data pipeline for WTI crude forecasting, applied PCA and Elastic Net for feature selection, benchmarked LSTM, XGBoost, and Random Forest models against ARIMA with rolling-window validation, and validated a trading strategy that improved directional accuracy by 36%.",
-      link: "https://github.com/haoruizhang2001/Oilman-Sachs-Crude-Oil-Price-Prediction",
-      skills: [
-        "Python",
-        "Time Series",
-        "LSTM",
-        "XGBoost",
-        "Random Forest",
-        "ARIMA",
-        "PCA",
-        "Elastic Net",
-      ],
-    },
-    {
-      name: "Distributed GPU Computing for Machine Learning Systems",
-      description:
-        "Engineered a high-performance PyTorch-style tensor and autograd engine in C++/CUDA, achieving 2.3× faster convolution and 3.7× faster pooling than LibTorch on megapixel-scale inputs. Built a full GPU training stack with custom-optimized kernels for convolution, RNN/LSTM, normalization, pooling, and self-attention, enabling 1–7 ms forward/backward passes. Designed distributed LSTM/ML forecasting pipelines using NCCL-based data parallelism, delivering a 25% error reduction over baseline models in financial backtests.",
-      link: "",
-      skills: ["C++", "CUDA", "PyTorch", "cuBLAS", "cuDNN", "AWS", "NCCL"],
-    },
-    {
-      name: "LLM-Driven Financial Derivative Analysis System",
-      description:
-        "Engineered a financial reasoning system integrating GPT-4 and Claude Sonnet APIs to analyze complex derivative pricing scenarios, applied chain-of-thought, few-shot, and instruction-tuning strategies for a 55% performance lift over zero-shot baselines, and outperformed traditional pricing models by 40% and ML baselines by 15-60%.",
-      link: "",
-      skills: ["Python", "LLM", "GPT-4", "Claude Sonnet", "Prompt Engineering"],
-    },
-    {
-      name: "High-Dimensional Bayesian Model Scan & Signal Discovery",
-      description:
-        "Developed a hybrid signal extraction framework combining Bayesian Model Scanning with machine learning, designed a PCA and tree-based reduction strategy to make large-scale scanning feasible, and applied the Chib and Zeng (2020) framework to evaluate over 20 million candidate models with statistical rigor.",
-      link: "https://github.com/haoruizhang2001/Bayesian-Model-Scan-and-Dimensional-Reduction",
-      skills: ["Python", "R", "Bayesian Statistics", "Machine Learning", "PCA"],
-    },
-  ],
   experience: [
     {
       company: "Tencent",
@@ -148,7 +109,7 @@ export const siteConfig = {
   // the Career page stamps it "Incoming" and the Status page skips it.
   education: [
     {
-      school: "George Washington University",
+      school: "The George Washington University",
       degree: "D.Eng. in Artificial Intelligence & Machine Learning",
       dateRange: "Incoming",
       location: "Washington, DC",

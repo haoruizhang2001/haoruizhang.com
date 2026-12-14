@@ -14,13 +14,17 @@ const journal = defineCollection({
   }),
 });
 
-// Research: papers and ongoing work. One Markdown file per entry in
-// src/content/research/.
+// Research: papers, ongoing work and finished projects. One Markdown file per
+// entry in src/content/research/.
 const research = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/research" }),
   schema: z.object({
     title: z.string(),
-    date: z.coerce.date(),
+    // Optional: finished projects without a publication date leave it out.
+    date: z.coerce.date().optional(),
+    // Position in the list, lowest first. Entries that leave it out (0) come
+    // first, newest date on top, so new work lands above the numbered archive.
+    order: z.number().default(0),
     status: z.enum(["In progress", "Working paper", "Published", "Completed"]),
     topic: z.string().optional(),
     // Abstract shown on the card and at the top of the page.
@@ -29,6 +33,7 @@ const research = defineCollection({
     figure: z.string().optional(),
     figureCaption: z.string().optional(),
     authors: z.array(z.string()).default([]),
+    // Journal or conference, or the context of the work (course, lab, team).
     venue: z.string().optional(),
     links: z
       .object({
