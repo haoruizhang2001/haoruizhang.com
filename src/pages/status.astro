@@ -47,13 +47,13 @@ const dots = stats.map((s, i) => point(i, (R * s.value) / 100));
 const labels = stats.map((s, i) => {
   const [x, y] = point(i, R + 24);
   const anchor = Math.abs(x - C) < 8 ? "middle" : x > C ? "start" : "end";
-  return { text: s.zh || s.label, x, y: y + 5, anchor };
+  return { text: s.short || s.label, x, y: y + 5, anchor };
 });
 ---
 
 <BaseLayout
   title="Status"
-  description={`About ${siteConfig.name}: background, parameters and skills.`}
+  description={`About ${siteConfig.name}: background and skills.`}
   back={{ href: "/", label: "Menu" }}
 >
   <main class="page">
@@ -124,7 +124,7 @@ const labels = stats.map((s, i) => {
                 </g>
                 {labels.map((l) => (
                   <text
-                    class="radar__label zh"
+                    class="radar__label"
                     x={l.x}
                     y={l.y}
                     text-anchor={l.anchor}
@@ -137,10 +137,7 @@ const labels = stats.map((s, i) => {
               <ul>
                 {stats.map((s, i) => (
                   <li class="stat">
-                    <span class="stat__name">
-                      {s.label}
-                      {s.zh && <span class="zh">{s.zh}</span>}
-                    </span>
+                    <span class="stat__name">{s.label}</span>
                     <span class="stat__val display">{s.value}</span>
                     <span class="stat__bar">
                       <i style={`--v:${s.value}%;--i:${i}`} />

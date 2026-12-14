@@ -43,7 +43,7 @@ npm run preview   # Preview production build
 
 - No linting or testing framework is configured
 - All components are `.astro` files (no React/Vue)
-- Fonts from Google Fonts: Barlow Condensed (italic, headings), IBM Plex Mono (interface text), IBM Plex Serif (reading pages), ZCOOL QingKe HuangYou (Chinese labels)
+- Fonts from Google Fonts: Barlow Condensed (italic, headings), IBM Plex Mono (interface text), IBM Plex Serif (reading pages). The site is English only
 - The client script in `BaseLayout.astro` runs once; per-page setup happens on `astro:page-load`. `<html>` attributes are replaced on every navigation, so state that must survive goes on the incoming document in `astro:before-swap`
 - The wipe is a persisted element driven by `data-state` (`idle`, `in`, `covered`, `out`); its durations in `global.css` and the constants at the top of the script must match
 - `.enter` animates the `translate` property, so do not put it on an element that sets `translate` itself; wrap that element instead
@@ -65,7 +65,7 @@ The `src/config.ts` exports a `siteConfig` object with these sections:
 - Social links: email, linkedin, twitter, github (all optional)
 - aboutMe: string
 - skills: category name -> string[]
-- stats: array of {label, zh, value} for the radar chart on the Status page (optional)
+- stats: array of {label, short, value} for the radar chart on the Status page (`short` is the code printed on the chart). Currently empty, which hides the chart; it shows with three or more entries
 - projects: array of {name, description, link, skills}
 - experience: array of {company, title, dateRange, location, bullets}
 - education: array of {school, degree, dateRange, location, achievements}

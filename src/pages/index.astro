@@ -124,7 +124,6 @@ const candles = Array.from({ length: COUNT }, (_, i) => {
                     <span class="cmd__no">{item.no}</span>
                     <span class="cmd__label">{item.label}</span>
                     <LockIcon class="cmd__lock" strokeWidth={2.4} />
-                    <span class="cmd__zh zh">{item.zh}</span>
                   </button>
                 ) : (
                   <a
@@ -135,7 +134,6 @@ const candles = Array.from({ length: COUNT }, (_, i) => {
                   >
                     <span class="cmd__no">{item.no}</span>
                     <span class="cmd__label">{item.label}</span>
-                    <span class="cmd__zh zh">{item.zh}</span>
                   </a>
                 )}
               </li>
