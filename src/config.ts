@@ -57,15 +57,11 @@ export const siteConfig = {
     ],
   },
 
-  // Radar chart on the Status page, 0-100. PLACEHOLDER VALUES: replace them
-  // with your own, or delete this block to hide the chart.
-  stats: [
-    { label: "Statistics", zh: "数理", value: 92 },
-    { label: "Machine Learning", zh: "机器学习", value: 90 },
-    { label: "Systems", zh: "工程", value: 80 },
-    { label: "Quant Finance", zh: "金融", value: 86 },
-    { label: "LLM / Agents", zh: "智能体", value: 84 },
-  ],
+  // Radar chart on the Status page. Hidden while this list has fewer than
+  // three entries. Each entry is scored 0-100, for example
+  // { label: "Machine Learning", short: "ML", value: 90 }. `short` is the
+  // code printed on the chart itself; without it the full label is used.
+  stats: [] as { label: string; short?: string; value: number }[],
 
   projects: [
     {
@@ -148,7 +144,16 @@ export const siteConfig = {
       ],
     },
   ],
+  // A dateRange containing "Incoming" marks a programme that has not started:
+  // the Career page stamps it "Incoming" and the Status page skips it.
   education: [
+    {
+      school: "George Washington University",
+      degree: "D.Eng. in Artificial Intelligence & Machine Learning",
+      dateRange: "Incoming",
+      location: "Washington, DC",
+      achievements: ["Research focus: the newest trends in AI"],
+    },
     {
       school: "University of California, Berkeley",
       degree: "Master of Analytics",

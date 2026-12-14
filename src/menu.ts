@@ -12,7 +12,6 @@ export type MenuItem = {
   key: SectionKey;
   no: string;
   label: string;
-  zh: string;
   href: string;
   desc: string;
   /** Shown in the menu but not selectable: the section has no content yet. */
@@ -35,16 +34,14 @@ export async function getMenu(): Promise<MenuItem[]> {
     {
       key: "status",
       label: "Status",
-      zh: "状态",
       href: "/status/",
-      desc: "Bio, parameters and skill set",
+      desc: "Bio and skill set",
       locked: false,
       show: true,
     },
     {
       key: "career",
       label: "Career",
-      zh: "履历",
       href: "/career/",
       desc: "Quest log: work experience and education",
       locked: false,
@@ -53,7 +50,6 @@ export async function getMenu(): Promise<MenuItem[]> {
     {
       key: "projects",
       label: "Projects",
-      zh: "项目",
       href: "/projects/",
       desc: "Things I have built",
       locked: false,
@@ -62,7 +58,6 @@ export async function getMenu(): Promise<MenuItem[]> {
     {
       key: "research",
       label: "Research",
-      zh: "研究",
       href: "/research/",
       desc: research.length
         ? "Research files, status and key results"
@@ -73,7 +68,6 @@ export async function getMenu(): Promise<MenuItem[]> {
     {
       key: "journal",
       label: "Journal",
-      zh: "日志",
       href: "/journal/",
       desc: journal.length
         ? "Posts and notes"

@@ -27,7 +27,7 @@ npm run preview   # Preview production build
 - **Long-form content** (`src/content/journal/`, `src/content/research/`): One Markdown file per entry; schemas are in `src/content.config.ts`
 - **Menu** (`src/menu.ts`): The list of sections, with numbering and locked state. Page headings read from it
 - **Layout** (`src/layouts/BaseLayout.astro`): `<head>`, HUD (back control), the wipe overlay, and the one client script (page transition, menu and quest-log keyboard handling)
-- **Pages** (`src/pages/`): `index` (title screen and menu), `status`, `career`, `projects`, `research/`, `journal/`
+- **Pages** (`src/pages/`): `index` (title screen and menu), `status`, `career`, `projects`, `research/`, `journal/`, `404`
 - **Components** (`src/components/`): `PageHead`, `Reading` (long-form layout shared by journal and research entries), `SocialLinks`, `EmptyState`, `LockIcon`
 - **Styles** (`src/styles/global.css`): Design tokens in `@theme`, then one block of classes per screen
 
@@ -43,11 +43,13 @@ npm run preview   # Preview production build
 
 - No linting or testing framework is configured
 - All components are `.astro` files (no React/Vue)
-- Fonts from Google Fonts: Barlow Condensed (italic, headings), IBM Plex Mono (interface text), IBM Plex Serif (reading pages), ZCOOL QingKe HuangYou (Chinese labels)
+- Fonts from Google Fonts: Barlow Condensed (italic, headings), IBM Plex Mono (interface text), IBM Plex Serif (reading pages). The site is English only
 - The client script in `BaseLayout.astro` runs once; per-page setup happens on `astro:page-load`. `<html>` attributes are replaced on every navigation, so state that must survive goes on the incoming document in `astro:before-swap`
 - The wipe is a persisted element driven by `data-state` (`idle`, `in`, `covered`, `out`); its durations in `global.css` and the constants at the top of the script must match
 - `.enter` animates the `translate` property, so do not put it on an element that sets `translate` itself; wrap that element instead
 - Animations are disabled under `prefers-reduced-motion`
+- `BaseLayout.astro` emits the canonical URL and the Open Graph / Twitter tags for every page. The preview image `public/og.png` and `public/apple-touch-icon.png` are generated files: edit `scripts/og-card.html` or `public/favicon.svg`, then run `scripts/make-social-images.sh` (macOS and Chrome)
+- CI: `.github/workflows/build.yml` builds every pull request; `deploy.yml` publishes `main` to GitHub Pages
 
 ## Working with Components
 
@@ -63,7 +65,9 @@ The `src/config.ts` exports a `siteConfig` object with these sections:
 - Social links: email, linkedin, twitter, github (all optional)
 - aboutMe: string
 - skills: category name -> string[]
-- stats: array of {label, zh, value} for the radar chart on the Status page (optional)
+- stats: array of {label, short, value} for the radar chart on the Status page (`short` is the code printed on the chart). Currently empty, which hides the chart; it shows with three or more entries
 - projects: array of {name, description, link, skills}
 - experience: array of {company, title, dateRange, location, bullets}
 - education: array of {school, degree, dateRange, location, achievements}
+
+On the Career page a `dateRange` containing "Present" is stamped Active and one containing "Incoming" is stamped Incoming; anything else is Cleared. The Status page shows the first school that is not incoming.

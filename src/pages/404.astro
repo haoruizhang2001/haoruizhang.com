@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Not found"
+  description="This page does not exist."
+  back={{ href: "/", label: "Menu" }}
+  noindex
+>
+  <main class="page lost">
+    <div class="page__dots" aria-hidden="true"></div>
+
+    <p class="label enter" style="color:var(--color-pop)">
+      Error // Area not found
+    </p>
+    <h1 class="lost__code display enter" style="--i:1" aria-label="404">
+      4<b>0</b>4
+    </h1>
+    <span class="stamp stamp--solid lost__stamp enter" style="--i:2">
+      Off the map
+    </span>
+    <p class="lost__text enter" style="--i:3">
+      Nothing is saved at this address. The page may have moved, or the link
+      may be mistyped.
+    </p>
+    <a class="btn enter" style="--i:4" href="/">Return to menu</a>
+  </main>
+</BaseLayout>

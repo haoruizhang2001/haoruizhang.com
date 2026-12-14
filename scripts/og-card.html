@@ -1,0 +1,205 @@
+<!doctype html>
+<!--
+  Source for public/og.png, the 1200x630 image shown when a link to the site
+  is shared. It is not part of the site. After editing, regenerate the image
+  with scripts/make-social-images.sh.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,900&family=IBM+Plex+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ground: #080b12;
+        --type: #f3efe4;
+        --main: #1d5bff;
+        --pop: #ffc21a;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        margin: 0;
+        overflow: hidden;
+        background: var(--ground);
+        color: var(--type);
+        font-family: "IBM Plex Mono", monospace;
+      }
+
+      .display {
+        font-family: "Barlow Condensed", sans-serif;
+        font-style: italic;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .dots {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(
+          circle,
+          var(--main) 1.6px,
+          transparent 2.1px
+        );
+        background-size: 16px 16px;
+        -webkit-mask-image: radial-gradient(
+          70% 90% at 12% 100%,
+          #000,
+          transparent 72%
+        );
+        opacity: 0.6;
+      }
+
+      .slab {
+        position: absolute;
+        top: -160px;
+        bottom: -160px;
+        left: 700px;
+        width: 900px;
+        background: var(--main);
+        transform: skewX(-12deg);
+      }
+
+      .slab::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -32px;
+        width: 13px;
+        background: var(--pop);
+      }
+
+      .id {
+        position: absolute;
+        top: 78px;
+        left: 72px;
+      }
+
+      .eyebrow {
+        margin: 0;
+        color: var(--pop);
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+      }
+
+      .name {
+        margin: 20px 0 0 -6px;
+        font-size: 198px;
+        line-height: 0.8;
+      }
+
+      .name span {
+        display: block;
+      }
+
+      .name .outline {
+        color: transparent;
+        -webkit-text-stroke: 3px var(--type);
+      }
+
+      .role {
+        display: inline-block;
+        margin: 34px 0 0;
+        padding: 8px 36px 8px 28px;
+        background: var(--pop);
+        color: var(--ground);
+        font-size: 46px;
+        line-height: 1;
+        clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+      }
+
+      .url {
+        position: absolute;
+        left: 72px;
+        bottom: 44px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+      }
+
+      .url::before {
+        content: "";
+        width: 12px;
+        height: 16px;
+        background: var(--pop);
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+      }
+
+      .cmd {
+        position: absolute;
+        top: 122px;
+        left: 836px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 84px;
+        line-height: 0.96;
+        rotate: -5deg;
+      }
+
+      .cmd li {
+        position: relative;
+        width: fit-content;
+        margin-left: calc(var(--i) * -25px);
+        padding: 0 26px 0 18px;
+        color: color-mix(in srgb, #f7f4ec 62%, var(--main));
+      }
+
+      .cmd .on {
+        color: var(--ground);
+      }
+
+      .cmd .on::before,
+      .cmd .on::after {
+        content: "";
+        position: absolute;
+        inset: 5px 0 1px;
+        transform: skewX(-12deg);
+      }
+
+      .cmd .on::before {
+        z-index: -1;
+        background: var(--type);
+      }
+
+      .cmd .on::after {
+        z-index: -2;
+        background: var(--pop);
+        translate: 8px 8px;
+      }
+
+      .cmd {
+        isolation: isolate;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dots"></div>
+    <div class="slab"></div>
+
+    <div class="id">
+      <p class="eyebrow">PORTFOLIO // DATA FILE 01</p>
+      <h1 class="name display"><span>Henry</span><span class="outline">Zhang</span></h1>
+      <p class="role display">Data Scientist</p>
+    </div>
+    <p class="url">HAORUIZHANG.COM</p>
+
+    <ul class="cmd display">
+      <li class="on" style="--i: 0">Status</li>
+      <li style="--i: 1">Career</li>
+      <li style="--i: 2">Projects</li>
+      <li style="--i: 3">Research</li>
+      <li style="--i: 4">Journal</li>
+    </ul>
+  </body>
+</html>

@@ -3,7 +3,26 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHead from "../components/PageHead.astro";
 import { siteConfig } from "../config";
 
-const isActive = (dateRange: string) => /present/i.test(dateRange);
+type QuestState = "active" | "incoming" | "cleared";
+
+const stateOf = (dateRange: string): QuestState =>
+  /present/i.test(dateRange)
+    ? "active"
+    : /incoming/i.test(dateRange)
+      ? "incoming"
+      : "cleared";
+
+const stampLabel: Record<QuestState, string> = {
+  active: "Active",
+  incoming: "Incoming",
+  cleared: "Cleared",
+};
+
+const emptyText: Record<QuestState, string> = {
+  active: "Quest in progress. Objectives will be logged on completion.",
+  incoming: "Quest accepted. It has not started yet.",
+  cleared: "No details logged.",
+};
 
 const groups = [
   {
@@ -16,7 +35,7 @@ const groups = [
       location: e.location,
       listTitle: "Objectives",
       items: e.bullets ?? [],
-      active: isActive(e.dateRange),
+      state: stateOf(e.dateRange),
     })),
   },
   {
@@ -27,9 +46,10 @@ const groups = [
       role: e.degree,
       date: e.dateRange,
       location: e.location,
-      listTitle: "Rewards",
+      // Nothing has been earned yet from a programme that has not started.
+      listTitle: stateOf(e.dateRange) === "incoming" ? "Objectives" : "Rewards",
       items: e.achievements ?? [],
-      active: isActive(e.dateRange),
+      state: stateOf(e.dateRange),
     })),
   },
 ]
@@ -84,7 +104,7 @@ const firstId = all[0]?.id;
                       <span
                         class:list={[
                           "quest__mark",
-                          q.active && "quest__mark--active",
+                          q.state === "active" && "quest__mark--active",
                         ]}
                       />
                       <span class="quest__name">{q.name}</span>
@@ -111,8 +131,10 @@ const firstId = all[0]?.id;
             >
               <div class="qpanel__head">
                 <h2 class="qpanel__title display">{q.name}</h2>
-                <span class:list={["stamp", q.active && "stamp--solid"]}>
-                  {q.active ? "Active" : "Cleared"}
+                <span
+                  class:list={["stamp", q.state === "active" && "stamp--solid"]}
+                >
+                  {stampLabel[q.state]}
                 </span>
               </div>
               <p class="qpanel__role">{q.role}</p>
@@ -129,11 +151,7 @@ const firstId = all[0]?.id;
                   ))}
                 </ul>
               ) : (
-                <p class="qpanel__empty">
-                  {q.active
-                    ? "Quest in progress. Objectives will be logged on completion."
-                    : "No details logged."}
-                </p>
+                <p class="qpanel__empty">{emptyText[q.state]}</p>
               )}
             </article>
           ))
