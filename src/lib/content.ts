@@ -49,3 +49,7 @@ export const gameStampClass = {
   Cleared: "",
   Dropped: "stamp--muted",
 } as const;
+
+// All-time hours, as Steam reports them, e.g. "1,010 h all time".
+export const gameHours = (hours: number) =>
+  `${hours.toLocaleString("en-US", { maximumFractionDigits: 1 })} h all time`;

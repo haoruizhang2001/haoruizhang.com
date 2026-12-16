@@ -70,6 +70,8 @@ const games = defineCollection({
       // Every achievement unlocked: a trophy mark, separate from the status.
       achievements: z.boolean().default(false),
       platform: z.string().optional(),
+      // All-time play time in hours (Steam has no per-year hours). Filled by
+      // scripts/steam-hours.mjs for games with a `steam` ID.
       hours: z.number().optional(),
       // Out of 10.
       rating: z.number().min(0).max(10).optional(),
