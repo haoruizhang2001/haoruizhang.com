@@ -6,7 +6,6 @@ clearedBy: "Rookie Agent"
 perfected: 2026-03-28
 achievements: true
 platform: "Steam"
-hours: 45
 achievementsUnlocked: 49
 achievementsTotal: 49
 steam: 3764200

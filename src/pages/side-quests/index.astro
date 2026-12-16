@@ -3,11 +3,12 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHead from "../../components/PageHead.astro";
 import EmptyState from "../../components/EmptyState.astro";
 import GameLog from "../../components/GameLog.astro";
-import TrophyRoom from "../../components/TrophyRoom.astro";
+import NowPlaying from "../../components/NowPlaying.astro";
 import { siteConfig } from "../../config";
 import { sideQuestCategories } from "../../content.config";
 import {
   formatDate,
+  gameStatus,
   gameYear,
   getGames,
   getSideQuests,
@@ -17,11 +18,11 @@ import {
 const entries = await getSideQuests();
 const games = await getGames();
 
-// Animation order: the trophy room takes two steps (title and case), the
-// game log one for its title and one per year, then the posts follow.
-const trophySteps = games.some((game) => game.data.achievements) ? 2 : 0;
+// Animation order: Now playing takes two steps (title and cards), the game
+// log one for its title and one per year, then the posts follow.
+const nowSteps = games.some((game) => gameStatus(game) === "Playing") ? 2 : 0;
 const gameYears = new Set(games.map(gameYear)).size;
-const logStart = 2 + trophySteps;
+const logStart = 2 + nowSteps;
 const postsStart = games.length > 0 ? logStart + 1 + gameYears : 2;
 
 // Filter options: only categories that have posts. The filter itself is
@@ -45,7 +46,7 @@ const categories = sideQuestCategories
       desc="Off the main path: games and life, newest first."
     />
 
-    <TrophyRoom start={2} />
+    <NowPlaying start={2} />
 
     <GameLog start={logStart} />
 

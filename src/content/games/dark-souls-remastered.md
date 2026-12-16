@@ -6,7 +6,6 @@ clearedBy: "To Link the Fire"
 perfected: 2025-05-17
 achievements: true
 platform: "Steam"
-hours: 42
 achievementsUnlocked: 41
 achievementsTotal: 41
 steam: 570940

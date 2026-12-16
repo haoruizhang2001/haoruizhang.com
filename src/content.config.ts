@@ -68,23 +68,30 @@ const games = defineCollection({
       // Cleared means the game was beaten. Leave it out when `cleared` is set:
       // a game with a clear date counts as Cleared unless it says otherwise.
       status: z.enum(["Playing", "Cleared", "Dropped"]).optional(),
-      // When the game was beaten, from the Steam achievement that marks the
-      // end of the story (or a won run), and that achievement's name.
+      // When the game was beaten, from the Steam achievement or PlayStation
+      // trophy that marks the end of the story (or a won run), and its name.
+      // For a game on both, the earlier one.
       cleared: z.coerce.date().optional(),
       clearedBy: z.string().optional(),
-      // When the last achievement was unlocked, for a game at 100%. Such games
-      // also go in the trophy room on the Side Quests page.
-      perfected: z.coerce.date().optional(),
-      // Every achievement unlocked: a trophy mark, separate from the status.
+      // A complete set: every Steam achievement, or on PlayStation the
+      // platinum or every trophy. The status stamp then reads "100%
+      // Achievements" and the game's card in the game log is gold.
       achievements: z.boolean().default(false),
+      // When the set was completed (the earliest, across platforms).
+      perfected: z.coerce.date().optional(),
+      // e.g. "Steam", "PS5", "Steam / PS4".
       platform: z.string().optional(),
-      // All-time play time in hours (Steam has no per-year hours). Filled by
-      // scripts/steam-hours.mjs for games with a `steam` ID.
-      hours: z.number().optional(),
-      // Steam achievements unlocked, out of the game's total. Shown as
-      // "46/50 achievements" when not every one is unlocked.
+      // Progress, not shown: it orders years without Steam Replay shares and
+      // decides which games go under "Also played". Steam achievements
+      // unlocked and PlayStation trophies earned, each out of the total.
       achievementsUnlocked: z.number().int().optional(),
       achievementsTotal: z.number().int().optional(),
+      trophiesEarned: z.number().int().optional(),
+      trophiesTotal: z.number().int().optional(),
+      // PSNProfiles game ID with its name, e.g. "15540-elden-ring": the game
+      // page links to its trophy list, and a game without a Steam ID uses
+      // public/games/psn-<number>.jpg as its cover when there is one.
+      psn: z.string().optional(),
       // Out of 10.
       rating: z.number().min(0).max(10).optional(),
       // One line, shown on the Side Quests page and under the title.

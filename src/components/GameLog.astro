@@ -3,12 +3,10 @@
 // (newest first). Each year opens with a short summary; the main games get a
 // card with a cover, and games under 1% of the year's play time are listed as
 // small covers. Every game links to its own page.
-import TrophyIcon from "./TrophyIcon.astro";
 import {
-  gameAchievements,
   gameCover,
-  gameHours,
   gameHref,
+  gameProgress,
   gameSpan,
   gameStampClass,
   gameStatus,
@@ -26,23 +24,26 @@ const { start = 2 } = Astro.props;
 
 const games = await getGames();
 
-const statusOrder = { Playing: 0, Cleared: 1, Dropped: 2 };
+const statusOrder = { Playing: 0, "100% Achievements": 1, Cleared: 2, Dropped: 3 };
 const statusRank = (game: GameEntry) =>
   gameStatus(game) ? statusOrder[gameStatus(game)!] : 3;
 
-// Years with Steam Replay shares order by share; other years by hours.
-// Ties go to games in progress, then cleared, dropped, the rest.
+// Years with Steam Replay shares order by share; other years by status
+// (in progress, then 100%, cleared, dropped, the rest), then by the share of
+// achievements or trophies earned.
 const byWeight = (a: GameEntry, b: GameEntry) =>
   (b.data.share ?? -1) - (a.data.share ?? -1) ||
-  (b.data.hours ?? -1) - (a.data.hours ?? -1) ||
-  statusRank(a) - statusRank(b);
+  statusRank(a) - statusRank(b) ||
+  (gameProgress(b) ?? -1) - (gameProgress(a) ?? -1) ||
+  a.data.name.localeCompare(b.data.name);
 
 // Small covers under "Also played": under 1% of the year's play time, or,
-// for a game without a share, under 2 hours, and nothing else logged.
+// for a game without a share, under 10% of its achievements or trophies
+// (or none to count), and nothing else logged.
 const isMinor = (game: GameEntry) =>
   (game.data.share !== undefined
     ? game.data.share < 1
-    : game.data.hours !== undefined && game.data.hours < 2) &&
+    : (gameProgress(game) ?? 0) < 0.1) &&
   !gameStatus(game) &&
   !game.data.achievements &&
   game.data.rating === undefined &&
@@ -63,7 +64,7 @@ const years = [...new Set(games.map(gameYear))]
       minor: all.filter(isMinor),
       stats: [
         `${all.length} ${all.length === 1 ? "game" : "games"}`,
-        ...count(all, (g) => gameStatus(g) === "Cleared", "cleared"),
+        ...count(all, (g) => g.data.achievements || gameStatus(g) === "Cleared", "cleared"),
         ...count(all, (g) => gameStatus(g) === "Playing", "playing"),
         ...count(all, (g) => g.data.achievements, "at 100%"),
       ],
@@ -95,7 +96,11 @@ const years = [...new Set(games.map(gameYear))]
                 {group.featured.map((game) => (
                   <li>
                     <a
-                      class:list={["glog__game", gameCover(game) && "glog__game--cover"]}
+                      class:list={[
+                        "glog__game",
+                        gameCover(game) && "glog__game--cover",
+                        game.data.achievements && "glog__game--gold",
+                      ]}
                       href={gameHref(game)}
                     >
                       {gameCover(game) && (
@@ -115,14 +120,6 @@ const years = [...new Set(games.map(gameYear))]
                         <span class="glog__meta">
                           {gameSpan(game) && <span>{gameSpan(game)}</span>}
                           {game.data.platform && <span>{game.data.platform}</span>}
-                          {game.data.hours !== undefined && <span>{gameHours(game.data.hours)}</span>}
-                          {gameAchievements(game.data) && <span>{gameAchievements(game.data)}</span>}
-                          {game.data.achievements && (
-                            <span class="glog__trophy">
-                              <TrophyIcon class="glog__trophyicon" />
-                              100% achievements
-                            </span>
-                          )}
                           {game.data.rating !== undefined && (
                             <span class="glog__rating">
                               <b>{game.data.rating}</b>/10
