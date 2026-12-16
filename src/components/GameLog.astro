@@ -5,6 +5,7 @@
 // small covers. Every game links to its own page.
 import TrophyIcon from "./TrophyIcon.astro";
 import {
+  gameAchievements,
   gameCover,
   gameHours,
   gameHref,
@@ -114,6 +115,7 @@ const years = [...new Set(games.map(gameYear))]
                           {gameSpan(game) && <span>{gameSpan(game)}</span>}
                           {game.data.platform && <span>{game.data.platform}</span>}
                           {game.data.hours !== undefined && <span>{gameHours(game.data.hours)}</span>}
+                          {gameAchievements(game.data) && <span>{gameAchievements(game.data)}</span>}
                           {game.data.achievements && (
                             <span class="glog__trophy">
                               <TrophyIcon class="glog__trophyicon" />

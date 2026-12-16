@@ -6,6 +6,7 @@ import { Image } from "astro:assets";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import TrophyIcon from "../../../components/TrophyIcon.astro";
 import {
+  gameAchievements,
   gameCover,
   gameHours,
   gameSpan,
@@ -30,6 +31,7 @@ const meta = [
   gameSpan(game) || String(data.year),
   data.platform,
   data.hours !== undefined ? gameHours(data.hours) : undefined,
+  gameAchievements(data),
 ].filter(Boolean) as string[];
 const store = data.steam ? `https://store.steampowered.com/app/${data.steam}/` : "";
 const isEmpty = !videos.length && !hasNotes && !data.screenshots.length;
