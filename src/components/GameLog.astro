@@ -11,6 +11,7 @@ import {
   gameHref,
   gameSpan,
   gameStampClass,
+  gameStatus,
   gameYear,
   getGames,
   type GameEntry,
@@ -27,7 +28,7 @@ const games = await getGames();
 
 const statusOrder = { Playing: 0, Cleared: 1, Dropped: 2 };
 const statusRank = (game: GameEntry) =>
-  game.data.status ? statusOrder[game.data.status] : 3;
+  gameStatus(game) ? statusOrder[gameStatus(game)!] : 3;
 
 // Years with Steam Replay shares order by share; other years by hours.
 // Ties go to games in progress, then cleared, dropped, the rest.
@@ -38,14 +39,14 @@ const byWeight = (a: GameEntry, b: GameEntry) =>
 
 // Small covers under "Also played": under 1% of the year's play time, or,
 // for a game without a share, under 2 hours, and nothing else logged.
-const isMinor = ({ data }: GameEntry) =>
-  (data.share !== undefined
-    ? data.share < 1
-    : data.hours !== undefined && data.hours < 2) &&
-  !data.status &&
-  !data.achievements &&
-  data.rating === undefined &&
-  !data.note;
+const isMinor = (game: GameEntry) =>
+  (game.data.share !== undefined
+    ? game.data.share < 1
+    : game.data.hours !== undefined && game.data.hours < 2) &&
+  !gameStatus(game) &&
+  !game.data.achievements &&
+  game.data.rating === undefined &&
+  !game.data.note;
 
 const count = (list: GameEntry[], test: (game: GameEntry) => boolean, label: string) => {
   const n = list.filter(test).length;
@@ -62,8 +63,8 @@ const years = [...new Set(games.map(gameYear))]
       minor: all.filter(isMinor),
       stats: [
         `${all.length} ${all.length === 1 ? "game" : "games"}`,
-        ...count(all, (g) => g.data.status === "Cleared", "cleared"),
-        ...count(all, (g) => g.data.status === "Playing", "playing"),
+        ...count(all, (g) => gameStatus(g) === "Cleared", "cleared"),
+        ...count(all, (g) => gameStatus(g) === "Playing", "playing"),
         ...count(all, (g) => g.data.achievements, "at 100%"),
       ],
     };
@@ -105,9 +106,9 @@ const years = [...new Set(games.map(gameYear))]
                       <span class="glog__info">
                         <span class="glog__head">
                           <span class="glog__name display">{game.data.name}</span>
-                          {game.data.status && (
-                            <span class:list={["stamp", "glog__stamp", gameStampClass[game.data.status]]}>
-                              {game.data.status}
+                          {gameStatus(game) && (
+                            <span class:list={["stamp", "glog__stamp", gameStampClass[gameStatus(game)!]]}>
+                              {gameStatus(game)}
                             </span>
                           )}
                         </span>

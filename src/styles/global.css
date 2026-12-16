@@ -1845,6 +1845,249 @@ kbd {
   color: var(--color-type);
 }
 
+/* ---- Side Quests trophy room ---- */
+/* Games at 100%: a timeline of the day each set was finished, then a shelf
+   of plaques. Gold throughout, to set it apart from the game log. */
+.troom {
+  max-width: 1080px;
+  margin-bottom: 48px;
+}
+
+.troom__title {
+  margin: 0 0 16px;
+  color: var(--color-pop);
+}
+
+.troom__title span {
+  color: var(--color-muted);
+}
+
+.troom__case {
+  padding: 26px 28px 28px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--color-pop) 9%, transparent), transparent 70%),
+    var(--color-panel);
+  border-top: 3px solid var(--color-pop);
+}
+
+.troom__line {
+  position: relative;
+  height: 150px;
+  margin: 0 12px 26px;
+}
+
+/* the rule itself */
+.troom__line::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--color-line);
+}
+
+/* a year: a faint full-height rule, the year at the foot */
+.troom__tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  padding-left: 6px;
+  border-left: 1px dashed color-mix(in srgb, var(--color-line) 80%, transparent);
+  color: var(--color-muted);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.troom__mark {
+  position: absolute;
+  top: 50%;
+  display: block;
+  width: 0;
+  height: 0;
+  color: var(--color-type);
+}
+
+.troom__dot {
+  position: absolute;
+  left: -7px;
+  top: -6px;
+  width: 14px;
+  height: 14px;
+  background: var(--color-pop);
+  rotate: 45deg;
+  box-shadow: 0 0 0 3px var(--color-panel);
+  transition: scale 0.12s;
+}
+
+/* label on a stem; lanes 0 and 2 above the line, 1 and 3 below */
+.troom__marklabel {
+  position: absolute;
+  left: 0;
+  display: flex;
+  padding-left: 7px;
+  border-left: 1px solid color-mix(in srgb, var(--color-pop) 60%, transparent);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.troom__mark--lane0 .troom__marklabel,
+.troom__mark--lane2 .troom__marklabel {
+  bottom: 10px;
+  align-items: flex-start;
+}
+
+.troom__mark--lane1 .troom__marklabel,
+.troom__mark--lane3 .troom__marklabel {
+  top: 10px;
+  align-items: flex-end;
+}
+
+.troom__mark--lane0 .troom__marklabel,
+.troom__mark--lane1 .troom__marklabel {
+  height: 22px;
+}
+
+.troom__mark--lane2 .troom__marklabel,
+.troom__mark--lane3 .troom__marklabel {
+  height: 46px;
+}
+
+.troom__mark:hover .troom__dot {
+  scale: 1.3;
+}
+
+.troom__mark:hover .troom__marklabel {
+  color: var(--color-pop);
+}
+
+.troom__shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 22px 16px;
+}
+
+.troom__plaque {
+  display: grid;
+  gap: 8px;
+  color: var(--color-type);
+  outline: none;
+  transition: translate 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.troom__cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 460 / 215;
+  overflow: hidden;
+  background: var(--color-line);
+  border: 2px solid var(--color-pop);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--color-pop) 35%, transparent);
+  transition: box-shadow 0.16s;
+}
+
+.troom__cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.2s ease;
+}
+
+/* corner ribbon */
+.troom__ribbon {
+  position: absolute;
+  top: 9px;
+  right: -26px;
+  width: 92px;
+  padding: 2px 0 1px;
+  background: var(--color-pop);
+  color: var(--color-on-pop);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: center;
+  rotate: 35deg;
+}
+
+.troom__plaque:hover,
+.troom__plaque:focus-visible {
+  translate: 0 -4px;
+}
+
+.troom__plaque:hover .troom__cover,
+.troom__plaque:focus-visible .troom__cover {
+  box-shadow: 6px 6px 0 var(--color-pop);
+}
+
+.troom__plaque:hover img,
+.troom__plaque:focus-visible img {
+  scale: 1.05;
+}
+
+.troom__name {
+  font-size: 1.15rem;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.troom__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  color: var(--color-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.troom__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-pop);
+}
+
+.troom__icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* clear and 100% dates on a game page */
+.ghero__dates {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.ghero__dates div {
+  display: flex;
+  gap: 12px;
+}
+
+.ghero__dates dt {
+  min-width: 70px;
+  color: var(--color-pop);
+  text-transform: uppercase;
+}
+
+.ghero__dates dd span {
+  color: var(--color-muted);
+}
+
 /* ---- Game page ---- */
 .gpage {
   max-width: 1080px;
@@ -2276,6 +2519,18 @@ kbd {
 /* Small screens                                                       */
 /* ------------------------------------------------------------------ */
 @media (max-width: 900px) {
+  .troom__case {
+    padding: 20px 16px 22px;
+  }
+
+  .troom__line {
+    display: none;
+  }
+
+  .troom__shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .title {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;

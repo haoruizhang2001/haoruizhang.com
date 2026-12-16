@@ -50,8 +50,11 @@ export const gameStampClass = {
   Dropped: "stamp--muted",
 } as const;
 
-// All-time hours, as Steam reports them, e.g. "1,010 h all time".
-// Steam counts in minutes, so 0 means a few minutes at most.
+// The status shown: the one in the file, else Cleared for a game with a
+// clear date.
+export const gameStatus = (game: GameEntry) =>
+  game.data.status ?? (game.data.cleared ? ("Cleared" as const) : undefined);
+
 // "46/50 achievements", or nothing when the count is unknown or complete
 // (a complete set shows the trophy mark instead).
 export const gameAchievements = ({
@@ -65,5 +68,7 @@ export const gameAchievements = ({
 }) =>
   !achievements && unlocked !== undefined && total ? `${unlocked}/${total} achievements` : "";
 
+// All-time hours, as Steam reports them, e.g. "1,010 h all time".
+// Steam counts in minutes, so 0 means a few minutes at most.
 export const gameHours = (hours: number) =>
   `${hours > 0 ? hours.toLocaleString("en-US", { maximumFractionDigits: 1 }) : "<0.1"} h all time`;

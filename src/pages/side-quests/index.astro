@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHead from "../../components/PageHead.astro";
 import EmptyState from "../../components/EmptyState.astro";
 import GameLog from "../../components/GameLog.astro";
+import TrophyRoom from "../../components/TrophyRoom.astro";
 import { siteConfig } from "../../config";
 import { sideQuestCategories } from "../../content.config";
 import {
@@ -16,10 +17,12 @@ import {
 const entries = await getSideQuests();
 const games = await getGames();
 
-// Animation order: the game log takes one step for its title and one per
-// year, then the posts follow.
+// Animation order: the trophy room takes two steps (title and case), the
+// game log one for its title and one per year, then the posts follow.
+const trophySteps = games.some((game) => game.data.achievements) ? 2 : 0;
 const gameYears = new Set(games.map(gameYear)).size;
-const postsStart = games.length > 0 ? 3 + gameYears : 2;
+const logStart = 2 + trophySteps;
+const postsStart = games.length > 0 ? logStart + 1 + gameYears : 2;
 
 // Filter options: only categories that have posts. The filter itself is
 // plain radio buttons; global.css hides the other posts with :has().
@@ -42,7 +45,9 @@ const categories = sideQuestCategories
       desc="Off the main path: games and life, newest first."
     />
 
-    <GameLog start={2} />
+    <TrophyRoom start={2} />
+
+    <GameLog start={logStart} />
 
     {
       entries.length > 0 ? (

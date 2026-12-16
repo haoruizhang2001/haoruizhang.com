@@ -1,7 +1,9 @@
 ---
 name: "Dark Souls III"
 year: 2026
-status: "Cleared"
+cleared: 2025-06-22
+clearedBy: "The Usurpation of Fire"
+perfected: 2026-01-17
 achievements: true
 platform: "Steam"
 hours: 49

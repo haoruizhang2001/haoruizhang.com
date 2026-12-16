@@ -1,6 +1,8 @@
 ---
 name: "Onimusha: Way of the Sword"
 year: 2026
+cleared: 2026-11-13
+clearedBy: "Truly, Thank You"
 platform: "Steam"
 hours: 31
 achievementsUnlocked: 42

@@ -65,8 +65,16 @@ const games = defineCollection({
       // A later year, for a game played across several years; the game is
       // listed under that later year.
       until: z.number().int().optional(),
-      // Cleared means the game was beaten.
+      // Cleared means the game was beaten. Leave it out when `cleared` is set:
+      // a game with a clear date counts as Cleared unless it says otherwise.
       status: z.enum(["Playing", "Cleared", "Dropped"]).optional(),
+      // When the game was beaten, from the Steam achievement that marks the
+      // end of the story (or a won run), and that achievement's name.
+      cleared: z.coerce.date().optional(),
+      clearedBy: z.string().optional(),
+      // When the last achievement was unlocked, for a game at 100%. Such games
+      // also go in the trophy room on the Side Quests page.
+      perfected: z.coerce.date().optional(),
       // Every achievement unlocked: a trophy mark, separate from the status.
       achievements: z.boolean().default(false),
       platform: z.string().optional(),

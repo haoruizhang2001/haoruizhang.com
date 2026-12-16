@@ -1,7 +1,9 @@
 ---
 name: "Dark Souls: Remastered"
 year: 2025
-status: "Cleared"
+cleared: 2025-05-16
+clearedBy: "To Link the Fire"
+perfected: 2025-05-17
 achievements: true
 platform: "Steam"
 hours: 42

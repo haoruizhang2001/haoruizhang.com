@@ -1,7 +1,9 @@
 ---
 name: "Resident Evil 4"
 year: 2024
-status: "Cleared"
+cleared: 2024-07-03
+clearedBy: "Sprinter"
+perfected: 2024-07-06
 achievements: true
 platform: "Steam"
 hours: 78
