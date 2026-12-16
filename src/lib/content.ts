@@ -40,8 +40,9 @@ export const gameYear = (game: GameEntry) => game.data.until ?? game.data.year;
 
 export const gameHref = (game: GameEntry) => `/side-quests/games/${game.id}/`;
 // The cover: public/games/<steam app id>.jpg, else for a PlayStation game
-// public/games/psn-<PSNProfiles id>.jpg (its Steam store image, where the game
-// is also sold on Steam). No file, no cover.
+// public/games/psn-<PSNProfiles id>.jpg (its Steam store image where the game
+// is also sold on Steam, otherwise its PlayStation Store cover art). No file,
+// no cover.
 const coverFile = (name: string) =>
   existsSync(join(process.cwd(), "public", "games", name)) ? `/games/${name}` : "";
 export const gameCover = (game: GameEntry) =>
