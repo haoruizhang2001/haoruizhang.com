@@ -1,8 +1,9 @@
 ---
 // Game log on the Side Quests page: games from siteConfig.games, grouped by
-// year (newest first). Each year opens with a short summary; games with a
-// real share of play time (or a status, rating or note) get a card with a
-// cover and a play-time bar, and the rest are listed as small covers.
+// year (newest first). Each year opens with a short summary; the main games
+// get a card with a cover, and games under 1% of the year's play time are
+// listed as small covers. Full achievements are marked apart from status.
+import TrophyIcon from "./TrophyIcon.astro";
 import { siteConfig, type Game, type GameStatus } from "../config";
 
 interface Props {
@@ -31,6 +32,7 @@ const isMinor = (game: Game) =>
   game.share !== undefined &&
   game.share < 1 &&
   !game.status &&
+  !game.achievements &&
   game.rating === undefined &&
   !game.note;
 
@@ -49,6 +51,10 @@ const years = [...new Set(games.map(yearOf))]
           const n = all.filter((game) => game.status === status).length;
           return n ? [`${n} ${status.toLowerCase()}`] : [];
         }),
+        ...(() => {
+          const n = all.filter((game) => game.achievements).length;
+          return n ? [`${n} at 100%`] : [];
+        })(),
         ...(hours ? [`${hours} h`] : []),
       ],
     };
@@ -65,7 +71,6 @@ const span = (game: Game) =>
 const cover = (game: Game) => (game.steam ? `/games/${game.steam}.jpg` : "");
 const store = (game: Game) =>
   game.steam ? `https://store.steampowered.com/app/${game.steam}/` : "";
-const shareText = (share: number) => (share < 1 ? "<1%" : `${share}%`);
 ---
 
 {
@@ -124,22 +129,18 @@ const shareText = (share: number) => (share < 1 ? "<1%" : `${share}%`);
                         {span(game) && <span>{span(game)}</span>}
                         {game.platform && <span>{game.platform}</span>}
                         {game.hours !== undefined && <span>{game.hours} H</span>}
+                        {game.achievements && (
+                          <span class="glog__trophy">
+                            <TrophyIcon class="glog__trophyicon" />
+                            100% achievements
+                          </span>
+                        )}
                         {game.rating !== undefined && (
                           <span class="glog__rating">
                             <b>{game.rating}</b>/10
                           </span>
                         )}
                       </p>
-                      {game.share !== undefined && (
-                        <div class="glog__share">
-                          <span class="glog__bar" aria-hidden="true">
-                            <span style={`width:${Math.max(game.share, 0.5)}%`} />
-                          </span>
-                          <span class="glog__sharetext">
-                            <b>{shareText(game.share)}</b> of {group.year} play time
-                          </span>
-                        </div>
-                      )}
                       {game.note && <p class="glog__note">{game.note}</p>}
                     </div>
                   </li>
@@ -149,7 +150,7 @@ const shareText = (share: number) => (share < 1 ? "<1%" : `${share}%`);
               {group.minor.length > 0 && (
                 <div class="glog__minor">
                   <p class="glog__minortitle label">
-                    Also played <span>// under 1% each</span>
+                    Also played
                   </p>
                   <ul class="glog__grid">
                     {group.minor.map((game) => (

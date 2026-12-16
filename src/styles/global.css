@@ -1613,8 +1613,7 @@ kbd {
   color: var(--color-pop);
 }
 
-.glog__title span,
-.glog__minortitle span {
+.glog__title span {
   color: var(--color-muted);
 }
 
@@ -1756,38 +1755,17 @@ kbd {
   font-size: 14px;
 }
 
-/* Share of the year's play time, as a skewed bar. */
-.glog__share {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 14px;
+/* Full achievements: a gold mark, separate from the status stamp. */
+.glog__trophy {
+  display: inline-flex;
   align-items: center;
-  margin-top: 10px;
+  gap: 5px;
+  color: var(--color-pop);
 }
 
-.glog__bar {
-  height: 8px;
-  background: var(--color-line);
-  transform: skewX(var(--skew));
-}
-
-.glog__bar span {
-  display: block;
-  height: 100%;
-  background: var(--color-main);
-}
-
-.glog__sharetext {
-  color: var(--color-muted);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.glog__sharetext b {
-  color: var(--color-type);
-  font-size: 13px;
+.glog__trophyicon {
+  width: 15px;
+  height: 15px;
 }
 
 .glog__note {

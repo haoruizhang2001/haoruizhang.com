@@ -161,24 +161,27 @@ export const siteConfig = {
   // first. Only `name` and `year` are required. Example:
   // { name: "Game title", year: 2024, status: "Cleared", platform: "PC",
   //   hours: 80, rating: 9, note: "One line on what it was like.",
-  //   steam: 123456, share: 12 }
+  //   steam: 123456, achievements: true }
   // `until`: a later year, for a game played across several years; the game
   //   is listed under that later year.
   // `steam`: the Steam app ID (the number in the game's store URL). The cover
   //   is read from public/games/<id>.jpg and the card links to the store page.
-  // `share`: percent of that year's play time, as Steam Replay reports it.
-  //   Use 0.5 for Steam's "<1%". Games under 1% that have no status, rating
-  //   or note are shown as small covers under "Also played".
-  // The 2026 entries come from Steam Replay 2026 (Jan 1 to Dec 14). Statuses
-  // there: Cleared marks a completed achievement set; Overwatch is Playing.
+  // `status`: Cleared means the game was beaten; Playing and Dropped as named.
+  // `achievements`: true when every achievement is unlocked. It is shown as
+  //   its own trophy mark, separate from the status.
+  // `share`: percent of that year's play time, as Steam Replay reports it
+  //   (0.5 stands for "<1%"). It is not shown; it only orders the year's
+  //   games, and games under 1% with no status, rating, note or achievements
+  //   mark are shown as small covers under "Also played".
+  // The 2026 entries come from Steam Replay 2026 (Jan 1 to Dec 14).
   games: [
     { name: "Overwatch", year: 2026, status: "Playing", platform: "Steam", steam: 2357570, share: 78 },
-    { name: "Resident Evil Requiem", year: 2026, status: "Cleared", platform: "Steam", steam: 3764200, share: 6 },
-    { name: "Silent Hill f", year: 2026, status: "Cleared", platform: "Steam", steam: 2947440, share: 5 },
+    { name: "Resident Evil Requiem", year: 2026, status: "Cleared", achievements: true, platform: "Steam", steam: 3764200, share: 6 },
+    { name: "Silent Hill f", year: 2026, status: "Cleared", achievements: true, platform: "Steam", steam: 2947440, share: 5 },
     { name: "Onimusha: Way of the Sword", year: 2026, platform: "Steam", steam: 2638890, share: 4 },
     { name: "Hades II", year: 2026, platform: "Steam", steam: 1145350, share: 2 },
     { name: "Apex Legends", year: 2026, platform: "Steam", steam: 1172470, share: 1 },
-    { name: "Dark Souls III", year: 2026, status: "Cleared", platform: "Steam", steam: 374320, share: 1 },
+    { name: "Dark Souls III", year: 2026, status: "Cleared", achievements: true, platform: "Steam", steam: 374320, share: 1 },
     { name: "Reanimal", year: 2026, platform: "Steam", steam: 2129530, share: 0.5 },
     { name: "Resident Evil 5", year: 2026, platform: "Steam", steam: 21690, share: 0.5 },
     { name: "Balatro", year: 2026, platform: "Steam", steam: 2379780, share: 0.5 },
@@ -207,9 +210,11 @@ export type Game = {
   /** Out of 10. */
   rating?: number;
   note?: string;
+  /** Every achievement unlocked (shown as a trophy mark). */
+  achievements?: boolean;
   /** Steam app ID: cover from public/games/<id>.jpg, link to the store. */
   steam?: number;
-  /** Percent of that year's play time; under 1 shows as "<1%". */
+  /** Percent of that year's play time; orders the games, not shown. */
   share?: number;
 };
 
