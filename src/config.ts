@@ -156,6 +156,28 @@ export const siteConfig = {
       achievements: ["CGPA: 3.9/4.0"],
     },
   ],
+
+  // Game log at the top of the Side Quests page, grouped by year, newest
+  // first. Only `name`, `year` and `status` are required. Example:
+  // { name: "Game title", year: 2024, status: "Cleared", platform: "PC",
+  //   hours: 80, rating: 9, note: "One line on what it was like." }
+  // `until` is an optional later year for a game played across several
+  // years; it is listed under that later year.
+  games: [] as Game[],
+};
+
+export type GameStatus = "Playing" | "Cleared" | "Dropped";
+
+export type Game = {
+  name: string;
+  year: number;
+  until?: number;
+  status: GameStatus;
+  platform?: string;
+  hours?: number;
+  /** Out of 10. */
+  rating?: number;
+  note?: string;
 };
 
 /** True for an entry that has not started yet (see `education` above). */

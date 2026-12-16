@@ -19,14 +19,17 @@ export type MenuItem = {
 
 /**
  * The main menu. Sections backed by src/config.ts disappear when their data
- * is removed; Research and Side Quests stay visible as locked slots until their
- * first entry is published.
+ * is removed; Research and Side Quests stay visible as locked slots until they have
+ * content (for Side Quests, a published post or a game in the config).
  */
 export async function getMenu(): Promise<MenuItem[]> {
   const [research, sideQuests] = await Promise.all([
     getResearch(),
     getSideQuests(),
   ]);
+  // Side Quests opens with either a published post or a logged game.
+  const hasSideQuests =
+    sideQuests.length + (siteConfig.games?.length ?? 0) > 0;
   const hasCareer =
     (siteConfig.experience?.length ?? 0) + (siteConfig.education?.length ?? 0) >
     0;
@@ -62,10 +65,10 @@ export async function getMenu(): Promise<MenuItem[]> {
       key: "side-quests",
       label: "Side Quests",
       href: "/side-quests/",
-      desc: sideQuests.length
+      desc: hasSideQuests
         ? "Off the main path: games and life"
         : "Locked: the first side quest is not written yet",
-      locked: sideQuests.length === 0,
+      locked: !hasSideQuests,
       show: true,
     },
   ];

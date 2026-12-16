@@ -1,0 +1,81 @@
+---
+// Game log on the Side Quests page: games from siteConfig.games, grouped by
+// year (newest first), each with a status stamp.
+import { siteConfig, type Game, type GameStatus } from "../config";
+
+interface Props {
+  /** Animation order of the first element (see `.enter`). */
+  start?: number;
+}
+
+const { start = 2 } = Astro.props;
+
+const games = siteConfig.games ?? [];
+const yearOf = (game: Game) => game.until ?? game.year;
+
+// Within a year, games in progress come first; otherwise config order.
+const statusOrder: Record<GameStatus, number> = {
+  Playing: 0,
+  Cleared: 1,
+  Dropped: 2,
+};
+
+const years = [...new Set(games.map(yearOf))]
+  .sort((a, b) => b - a)
+  .map((year) => ({
+    year,
+    games: games
+      .filter((game) => yearOf(game) === year)
+      .sort((a, b) => statusOrder[a.status] - statusOrder[b.status]),
+  }));
+
+const stampClass: Record<GameStatus, string | false> = {
+  Playing: "stamp--solid",
+  Cleared: false,
+  Dropped: "stamp--muted",
+};
+
+const span = (game: Game) =>
+  game.until && game.until !== game.year ? `${game.year} – ${game.until}` : "";
+---
+
+{
+  games.length > 0 && (
+    <section class="glog" aria-labelledby="glog-title">
+      <h2 id="glog-title" class="glog__title label enter" style={`--i:${start}`}>
+        Game log <span>// {games.length} played</span>
+      </h2>
+
+      <ol class="glog__years">
+        {years.map((group, i) => (
+          <li class="glog__year enter" style={`--i:${start + 1 + i}`}>
+            <p class="glog__yearno display">{group.year}</p>
+            <ul class="glog__games">
+              {group.games.map((game) => (
+                <li class="glog__game">
+                  <div class="glog__head">
+                    <h3 class="glog__name display">{game.name}</h3>
+                    <span class:list={["stamp", "glog__stamp", stampClass[game.status]]}>
+                      {game.status}
+                    </span>
+                  </div>
+                  <p class="glog__meta">
+                    {span(game) && <span>{span(game)}</span>}
+                    {game.platform && <span>{game.platform}</span>}
+                    {game.hours !== undefined && <span>{game.hours} H</span>}
+                    {game.rating !== undefined && (
+                      <span class="glog__rating">
+                        <b>{game.rating}</b>/10
+                      </span>
+                    )}
+                  </p>
+                  {game.note && <p class="glog__note">{game.note}</p>}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
