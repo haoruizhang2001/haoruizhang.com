@@ -1,5 +1,5 @@
 ---
-name: "Uncharted 3: Drake's Deception Remastered"
+name: "Uncharted 3: Drake's Deception"
 year: 2020
 cleared: 2020-08-22
 clearedBy: "Charted! - Easy"

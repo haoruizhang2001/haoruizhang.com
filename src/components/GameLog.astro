@@ -110,7 +110,7 @@ const years = [...new Set(games.map(gameYear))]
                       )}
                       <span class="glog__info">
                         <span class="glog__head">
-                          <span class="glog__name display">{game.data.name}</span>
+                          <span class="glog__name display" title={game.data.name}>{game.data.name}</span>
                           {gameStatus(game) && (
                             <span class:list={["stamp", "glog__stamp", gameStampClass[gameStatus(game)!]]}>
                               {gameStatus(game)}

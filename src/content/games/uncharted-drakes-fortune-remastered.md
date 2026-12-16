@@ -1,5 +1,5 @@
 ---
-name: "Uncharted: Drake's Fortune Remastered"
+name: "Uncharted: Drake's Fortune"
 year: 2020
 cleared: 2020-08-19
 clearedBy: "Charted! - Easy"

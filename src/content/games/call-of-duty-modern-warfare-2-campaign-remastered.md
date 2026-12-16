@@ -1,5 +1,5 @@
 ---
-name: "Call of Duty: Modern Warfare 2 Campaign Remastered"
+name: "Call of Duty: Modern Warfare 2"
 year: 2020
 until: 2022
 cleared: 2020-08-15
