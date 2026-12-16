@@ -28,13 +28,19 @@ const statusOrder = { Playing: 0, Cleared: 1, Dropped: 2 };
 const statusRank = (game: GameEntry) =>
   game.data.status ? statusOrder[game.data.status] : 3;
 
-// Larger share first; then games in progress, cleared, dropped, the rest.
+// Years with Steam Replay shares order by share; other years by hours.
+// Ties go to games in progress, then cleared, dropped, the rest.
 const byWeight = (a: GameEntry, b: GameEntry) =>
-  (b.data.share ?? -1) - (a.data.share ?? -1) || statusRank(a) - statusRank(b);
+  (b.data.share ?? -1) - (a.data.share ?? -1) ||
+  (b.data.hours ?? -1) - (a.data.hours ?? -1) ||
+  statusRank(a) - statusRank(b);
 
+// Small covers under "Also played": under 1% of the year's play time, or,
+// for a game without a share, under 2 hours, and nothing else logged.
 const isMinor = ({ data }: GameEntry) =>
-  data.share !== undefined &&
-  data.share < 1 &&
+  (data.share !== undefined
+    ? data.share < 1
+    : data.hours !== undefined && data.hours < 2) &&
   !data.status &&
   !data.achievements &&
   data.rating === undefined &&
