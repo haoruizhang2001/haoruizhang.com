@@ -1,10 +1,18 @@
 ---
-// Game log on the Side Quests page: games from siteConfig.games, grouped by
-// year (newest first). Each year opens with a short summary; the main games
-// get a card with a cover, and games under 1% of the year's play time are
-// listed as small covers. Full achievements are marked apart from status.
+// Game log on the Side Quests page: the games collection, grouped by year
+// (newest first). Each year opens with a short summary; the main games get a
+// card with a cover, and games under 1% of the year's play time are listed as
+// small covers. Every game links to its own page.
 import TrophyIcon from "./TrophyIcon.astro";
-import { siteConfig, type Game, type GameStatus } from "../config";
+import {
+  gameCover,
+  gameHref,
+  gameSpan,
+  gameStampClass,
+  gameYear,
+  getGames,
+  type GameEntry,
+} from "../lib/content";
 
 interface Props {
   /** Animation order of the first element (see `.enter`). */
@@ -13,64 +21,47 @@ interface Props {
 
 const { start = 2 } = Astro.props;
 
-const games = siteConfig.games ?? [];
-const yearOf = (game: Game) => game.until ?? game.year;
+const games = await getGames();
 
-const statusOrder: Record<GameStatus, number> = {
-  Playing: 0,
-  Cleared: 1,
-  Dropped: 2,
+const statusOrder = { Playing: 0, Cleared: 1, Dropped: 2 };
+const statusRank = (game: GameEntry) =>
+  game.data.status ? statusOrder[game.data.status] : 3;
+
+// Larger share first; then games in progress, cleared, dropped, the rest.
+const byWeight = (a: GameEntry, b: GameEntry) =>
+  (b.data.share ?? -1) - (a.data.share ?? -1) || statusRank(a) - statusRank(b);
+
+const isMinor = ({ data }: GameEntry) =>
+  data.share !== undefined &&
+  data.share < 1 &&
+  !data.status &&
+  !data.achievements &&
+  data.rating === undefined &&
+  !data.note;
+
+const count = (list: GameEntry[], test: (game: GameEntry) => boolean, label: string) => {
+  const n = list.filter(test).length;
+  return n ? [`${n} ${label}`] : [];
 };
 
-// Larger share first; games without a share keep config order, after those
-// that have one, with games in progress ahead of the rest.
-const byWeight = (a: Game, b: Game) =>
-  (b.share ?? -1) - (a.share ?? -1) ||
-  (a.status ? statusOrder[a.status] : 3) - (b.status ? statusOrder[b.status] : 3);
-
-const isMinor = (game: Game) =>
-  game.share !== undefined &&
-  game.share < 1 &&
-  !game.status &&
-  !game.achievements &&
-  game.rating === undefined &&
-  !game.note;
-
-const years = [...new Set(games.map(yearOf))]
+const years = [...new Set(games.map(gameYear))]
   .sort((a, b) => b - a)
   .map((year) => {
-    const all = games.filter((game) => yearOf(game) === year).sort(byWeight);
-    const hours = all.reduce((sum, game) => sum + (game.hours ?? 0), 0);
+    const all = games.filter((game) => gameYear(game) === year).sort(byWeight);
+    const hours = all.reduce((sum, game) => sum + (game.data.hours ?? 0), 0);
     return {
       year,
       featured: all.filter((game) => !isMinor(game)),
       minor: all.filter(isMinor),
       stats: [
         `${all.length} ${all.length === 1 ? "game" : "games"}`,
-        ...["Cleared", "Playing"].flatMap((status) => {
-          const n = all.filter((game) => game.status === status).length;
-          return n ? [`${n} ${status.toLowerCase()}`] : [];
-        }),
-        ...(() => {
-          const n = all.filter((game) => game.achievements).length;
-          return n ? [`${n} at 100%`] : [];
-        })(),
+        ...count(all, (g) => g.data.status === "Cleared", "cleared"),
+        ...count(all, (g) => g.data.status === "Playing", "playing"),
+        ...count(all, (g) => g.data.achievements, "at 100%"),
         ...(hours ? [`${hours} h`] : []),
       ],
     };
   });
-
-const stampClass: Record<GameStatus, string | false> = {
-  Playing: "stamp--solid",
-  Cleared: false,
-  Dropped: "stamp--muted",
-};
-
-const span = (game: Game) =>
-  game.until && game.until !== game.year ? `${game.year} – ${game.until}` : "";
-const cover = (game: Game) => (game.steam ? `/games/${game.steam}.jpg` : "");
-const store = (game: Game) =>
-  game.steam ? `https://store.steampowered.com/app/${game.steam}/` : "";
 ---
 
 {
@@ -95,76 +86,60 @@ const store = (game: Game) =>
             <div class="glog__body">
               <ul class="glog__games">
                 {group.featured.map((game) => (
-                  <li class:list={["glog__game", cover(game) && "glog__game--cover"]}>
-                    {cover(game) && (
-                      <a
-                        class="glog__cover"
-                        href={store(game)}
-                        target="_blank"
-                        rel="noopener"
-                        tabindex="-1"
-                        aria-hidden="true"
-                      >
-                        <img src={cover(game)} alt="" loading="lazy" width="460" height="215" />
-                      </a>
-                    )}
-                    <div class="glog__info">
-                      <div class="glog__head">
-                        <h3 class="glog__name display">
-                          {store(game) ? (
-                            <a href={store(game)} target="_blank" rel="noopener">
-                              {game.name}
-                            </a>
-                          ) : (
-                            game.name
+                  <li>
+                    <a
+                      class:list={["glog__game", gameCover(game) && "glog__game--cover"]}
+                      href={gameHref(game)}
+                    >
+                      {gameCover(game) && (
+                        <span class="glog__cover">
+                          <img src={gameCover(game)} alt="" loading="lazy" width="460" height="215" />
+                        </span>
+                      )}
+                      <span class="glog__info">
+                        <span class="glog__head">
+                          <span class="glog__name display">{game.data.name}</span>
+                          {game.data.status && (
+                            <span class:list={["stamp", "glog__stamp", gameStampClass[game.data.status]]}>
+                              {game.data.status}
+                            </span>
                           )}
-                        </h3>
-                        {game.status && (
-                          <span class:list={["stamp", "glog__stamp", stampClass[game.status]]}>
-                            {game.status}
-                          </span>
-                        )}
-                      </div>
-                      <p class="glog__meta">
-                        {span(game) && <span>{span(game)}</span>}
-                        {game.platform && <span>{game.platform}</span>}
-                        {game.hours !== undefined && <span>{game.hours} H</span>}
-                        {game.achievements && (
-                          <span class="glog__trophy">
-                            <TrophyIcon class="glog__trophyicon" />
-                            100% achievements
-                          </span>
-                        )}
-                        {game.rating !== undefined && (
-                          <span class="glog__rating">
-                            <b>{game.rating}</b>/10
-                          </span>
-                        )}
-                      </p>
-                      {game.note && <p class="glog__note">{game.note}</p>}
-                    </div>
+                        </span>
+                        <span class="glog__meta">
+                          {gameSpan(game) && <span>{gameSpan(game)}</span>}
+                          {game.data.platform && <span>{game.data.platform}</span>}
+                          {game.data.hours !== undefined && <span>{game.data.hours} H</span>}
+                          {game.data.achievements && (
+                            <span class="glog__trophy">
+                              <TrophyIcon class="glog__trophyicon" />
+                              100% achievements
+                            </span>
+                          )}
+                          {game.data.rating !== undefined && (
+                            <span class="glog__rating">
+                              <b>{game.data.rating}</b>/10
+                            </span>
+                          )}
+                        </span>
+                        {game.data.note && <span class="glog__note">{game.data.note}</span>}
+                      </span>
+                      <span class="glog__go" aria-hidden="true">▶</span>
+                    </a>
                   </li>
                 ))}
               </ul>
 
               {group.minor.length > 0 && (
                 <div class="glog__minor">
-                  <p class="glog__minortitle label">
-                    Also played
-                  </p>
+                  <p class="glog__minortitle label">Also played</p>
                   <ul class="glog__grid">
                     {group.minor.map((game) => (
                       <li>
-                        <a
-                          class="glog__tile"
-                          href={store(game) || undefined}
-                          target={store(game) ? "_blank" : undefined}
-                          rel={store(game) ? "noopener" : undefined}
-                        >
-                          {cover(game) && (
-                            <img src={cover(game)} alt="" loading="lazy" width="460" height="215" />
+                        <a class="glog__tile" href={gameHref(game)}>
+                          {gameCover(game) && (
+                            <img src={gameCover(game)} alt="" loading="lazy" width="460" height="215" />
                           )}
-                          <span class="glog__tilename">{game.name}</span>
+                          <span class="glog__tilename">{game.data.name}</span>
                         </a>
                       </li>
                     ))}

@@ -24,17 +24,17 @@ npm run preview   # Preview production build
 ## Architecture
 
 - **Profile content** (`src/config.ts`): Single source of truth for name, bio, skills, stats, experience and education
-- **Long-form content** (`src/content/side-quests/`, `src/content/research/`): One Markdown file per entry; schemas are in `src/content.config.ts`. Side Quests are personal posts about games and life; each has a `category` (`Games` or `Life`) that the list page filters by with CSS-only radio buttons (the section was called Journal; `/journal` redirects to `/side-quests/`). Research holds papers, ongoing work and finished projects (there is no separate Projects section; `/projects` redirects to `/research/`)
+- **Long-form content** (`src/content/side-quests/`, `src/content/research/`, `src/content/games/`): One Markdown file per entry; schemas are in `src/content.config.ts`. Side Quests are personal posts about games and life; each has a `category` (`Games` or `Life`) that the list page filters by with CSS-only radio buttons (the section was called Journal; `/journal` redirects to `/side-quests/`). Games are one Markdown file each in `src/content/games/` (fields in `src/content.config.ts`): the Side Quests page shows them as a timeline (`GameLog.astro`), and each has its own page at `/side-quests/games/<file name>/` with recordings (`videos`: YouTube or Bilibili links, embedded by `src/lib/video.ts`), the file's body as notes, and `screenshots` (image files beside the Markdown file, optimised by Astro). Covers are downloaded files at `public/games/<steam app id>.jpg`. Research holds papers, ongoing work and finished projects (there is no separate Projects section; `/projects` redirects to `/research/`)
 - **Menu** (`src/menu.ts`): The list of sections, with numbering and locked state. Page headings read from it
 - **Layout** (`src/layouts/BaseLayout.astro`): `<head>`, HUD (back control), the wipe overlay, and the one client script (page transition, menu and quest-log keyboard handling)
-- **Pages** (`src/pages/`): `index` (title screen and menu), `status`, `career`, `research/`, `side-quests/`, `404`
-- **Components** (`src/components/`): `PageHead`, `GameLog`, `Reading` (long-form layout shared by side quests and research entries), `SocialLinks`, `EmptyState`, `LockIcon`
+- **Pages** (`src/pages/`): `index` (title screen and menu), `status`, `career`, `research/`, `side-quests/` (with `games/[slug]`), `404`
+- **Components** (`src/components/`): `PageHead`, `GameLog`, `Reading`, `TrophyIcon` (long-form layout shared by side quests and research entries), `SocialLinks`, `EmptyState`, `LockIcon`
 - **Styles** (`src/styles/global.css`): Design tokens in `@theme`, then one block of classes per screen
 
 ### Key Architectural Decisions
 
 1. **Single Configuration File**: Profile content is managed through `src/config.ts`
-2. **Conditional Rendering**: A section disappears from the menu when its data is removed from the config. Research and Side Quests instead stay in the menu as locked slots until they have a published entry
+2. **Conditional Rendering**: A section disappears from the menu when its data is removed from the config. Research and Side Quests instead stay in the menu as locked slots until they have a published entry (for Side Quests, a post or a game file)
 3. **Drafts**: Entries with `draft: true` show under `npm run dev` only. The side-quests `sample-*.md` files are drafts that demonstrate the layout
 4. **Research order and honesty**: Research files sort by `order` (lowest first), then newest `date`; a file without `order` counts as 0, so new work lands above the numbered archive. `date` is optional. Finished projects use status `Completed` and no publication venue (`venue` may name the course or team instead); the Google Scholar citation tags are emitted only for `Published` and `Working paper`
 5. **Accent Color System**: `accentColor` and `secondaryColor` in the config are set on `<html>` as `--color-main` and `--color-pop`; every other colour is a token in `global.css`
@@ -68,7 +68,6 @@ The `src/config.ts` exports a `siteConfig` object with these sections:
 - skills: category name -> string[]
 - stats: array of {label, short, value} for the radar chart on the Status page (`short` is the code printed on the chart). Currently empty, which hides the chart; it shows with three or more entries
 - experience: array of {company, title, dateRange, location, bullets}
-- games: array of {name, year, until, status, achievements, platform, hours, rating, note, steam, share} for the game log at the top of the Side Quests page (`GameLog.astro`). Only name and year are required. `status` is `Playing`, `Cleared` (beaten) or `Dropped`; `achievements: true` (every achievement unlocked) is a separate trophy mark; `steam` is the Steam app ID, whose cover is a downloaded file at `public/games/<id>.jpg`; `share` is the percent of that year's play time from Steam Replay (0.5 stands for "<1%"); it only orders games and is not shown. Games are grouped by `until ?? year`, newest first; games under 1% with no status, achievements mark, rating or note are shown as small covers under "Also played". A logged game also unlocks Side Quests in the menu
 - education: array of {school, degree, dateRange, location, achievements, incoming} (`incoming: true` is optional and marks a programme that has not started)
 
 On the Career page an entry with `incoming: true` (or a `dateRange` containing "Incoming") is stamped Incoming, a `dateRange` containing "Present" is stamped Active, and anything else is Cleared. The Status page shows the first school that is not incoming.

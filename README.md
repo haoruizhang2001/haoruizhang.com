@@ -20,6 +20,7 @@ src/
   content.config.ts    # schemas for the two Markdown collections
   content/
     side-quests/       # one .md per post (category: Games or Life)
+    games/             # one .md per game in the game log, plus its screenshots
     research/          # one .md per research file or project
   menu.ts              # the sections shown on the title screen
   layouts/BaseLayout.astro   # head, page transition, keyboard handling
@@ -42,6 +43,32 @@ scripts/
 ## Writing
 
 Add a Markdown file to `src/content/side-quests/` or `src/content/research/`; the front matter fields are defined in `src/content.config.ts`. An entry with `draft: true` is visible under `npm run dev` only. Research and Side Quests show as locked on the title screen until each has a published entry. The `sample-*.md` files are drafts that show what the layouts support.
+
+### Adding a game
+
+Each game in the game log is one file in `src/content/games/`, named the way its page URL should read (`silent-hill-f.md` becomes `/side-quests/games/silent-hill-f/`). Only `name` and `year` are required:
+
+```markdown
+---
+name: "Silent Hill f"
+year: 2026
+status: "Cleared"        # Playing, Cleared (beaten) or Dropped
+achievements: true       # every achievement unlocked
+platform: "Steam"
+hours: 30
+rating: 9                # out of 10
+note: "One line, shown on the timeline and under the title."
+steam: 2947440           # Steam app ID: cover at public/games/2947440.jpg
+videos:
+  - url: "https://www.bilibili.com/video/BV..."   # or a YouTube link
+    title: "Final boss"
+screenshots:
+  - src: ./silent-hill-f/01.jpg                   # image beside this file
+    caption: "Optional caption"
+---
+
+Write-up for the game page goes here.
+```
 
 ## Link preview and icons
 
