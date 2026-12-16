@@ -1,6 +1,8 @@
 ---
 // Game log on the Side Quests page: games from siteConfig.games, grouped by
-// year (newest first), each with a status stamp.
+// year (newest first). Each year opens with a short summary; games with a
+// real share of play time (or a status, rating or note) get a card with a
+// cover and a play-time bar, and the rest are listed as small covers.
 import { siteConfig, type Game, type GameStatus } from "../config";
 
 interface Props {
@@ -13,21 +15,44 @@ const { start = 2 } = Astro.props;
 const games = siteConfig.games ?? [];
 const yearOf = (game: Game) => game.until ?? game.year;
 
-// Within a year, games in progress come first; otherwise config order.
 const statusOrder: Record<GameStatus, number> = {
   Playing: 0,
   Cleared: 1,
   Dropped: 2,
 };
 
+// Larger share first; games without a share keep config order, after those
+// that have one, with games in progress ahead of the rest.
+const byWeight = (a: Game, b: Game) =>
+  (b.share ?? -1) - (a.share ?? -1) ||
+  (a.status ? statusOrder[a.status] : 3) - (b.status ? statusOrder[b.status] : 3);
+
+const isMinor = (game: Game) =>
+  game.share !== undefined &&
+  game.share < 1 &&
+  !game.status &&
+  game.rating === undefined &&
+  !game.note;
+
 const years = [...new Set(games.map(yearOf))]
   .sort((a, b) => b - a)
-  .map((year) => ({
-    year,
-    games: games
-      .filter((game) => yearOf(game) === year)
-      .sort((a, b) => statusOrder[a.status] - statusOrder[b.status]),
-  }));
+  .map((year) => {
+    const all = games.filter((game) => yearOf(game) === year).sort(byWeight);
+    const hours = all.reduce((sum, game) => sum + (game.hours ?? 0), 0);
+    return {
+      year,
+      featured: all.filter((game) => !isMinor(game)),
+      minor: all.filter(isMinor),
+      stats: [
+        `${all.length} ${all.length === 1 ? "game" : "games"}`,
+        ...["Cleared", "Playing"].flatMap((status) => {
+          const n = all.filter((game) => game.status === status).length;
+          return n ? [`${n} ${status.toLowerCase()}`] : [];
+        }),
+        ...(hours ? [`${hours} h`] : []),
+      ],
+    };
+  });
 
 const stampClass: Record<GameStatus, string | false> = {
   Playing: "stamp--solid",
@@ -37,6 +62,10 @@ const stampClass: Record<GameStatus, string | false> = {
 
 const span = (game: Game) =>
   game.until && game.until !== game.year ? `${game.year} – ${game.until}` : "";
+const cover = (game: Game) => (game.steam ? `/games/${game.steam}.jpg` : "");
+const store = (game: Game) =>
+  game.steam ? `https://store.steampowered.com/app/${game.steam}/` : "";
+const shareText = (share: number) => (share < 1 ? "<1%" : `${share}%`);
 ---
 
 {
@@ -49,30 +78,99 @@ const span = (game: Game) =>
       <ol class="glog__years">
         {years.map((group, i) => (
           <li class="glog__year enter" style={`--i:${start + 1 + i}`}>
-            <p class="glog__yearno display">{group.year}</p>
-            <ul class="glog__games">
-              {group.games.map((game) => (
-                <li class="glog__game">
-                  <div class="glog__head">
-                    <h3 class="glog__name display">{game.name}</h3>
-                    <span class:list={["stamp", "glog__stamp", stampClass[game.status]]}>
-                      {game.status}
-                    </span>
-                  </div>
-                  <p class="glog__meta">
-                    {span(game) && <span>{span(game)}</span>}
-                    {game.platform && <span>{game.platform}</span>}
-                    {game.hours !== undefined && <span>{game.hours} H</span>}
-                    {game.rating !== undefined && (
-                      <span class="glog__rating">
-                        <b>{game.rating}</b>/10
-                      </span>
+            <div class="glog__yearhead">
+              <p class="glog__yearno display">{group.year}</p>
+              <p class="glog__stats">
+                {group.stats.map((stat) => (
+                  <span>{stat}</span>
+                ))}
+              </p>
+            </div>
+
+            <div class="glog__body">
+              <ul class="glog__games">
+                {group.featured.map((game) => (
+                  <li class:list={["glog__game", cover(game) && "glog__game--cover"]}>
+                    {cover(game) && (
+                      <a
+                        class="glog__cover"
+                        href={store(game)}
+                        target="_blank"
+                        rel="noopener"
+                        tabindex="-1"
+                        aria-hidden="true"
+                      >
+                        <img src={cover(game)} alt="" loading="lazy" width="460" height="215" />
+                      </a>
                     )}
+                    <div class="glog__info">
+                      <div class="glog__head">
+                        <h3 class="glog__name display">
+                          {store(game) ? (
+                            <a href={store(game)} target="_blank" rel="noopener">
+                              {game.name}
+                            </a>
+                          ) : (
+                            game.name
+                          )}
+                        </h3>
+                        {game.status && (
+                          <span class:list={["stamp", "glog__stamp", stampClass[game.status]]}>
+                            {game.status}
+                          </span>
+                        )}
+                      </div>
+                      <p class="glog__meta">
+                        {span(game) && <span>{span(game)}</span>}
+                        {game.platform && <span>{game.platform}</span>}
+                        {game.hours !== undefined && <span>{game.hours} H</span>}
+                        {game.rating !== undefined && (
+                          <span class="glog__rating">
+                            <b>{game.rating}</b>/10
+                          </span>
+                        )}
+                      </p>
+                      {game.share !== undefined && (
+                        <div class="glog__share">
+                          <span class="glog__bar" aria-hidden="true">
+                            <span style={`width:${Math.max(game.share, 0.5)}%`} />
+                          </span>
+                          <span class="glog__sharetext">
+                            <b>{shareText(game.share)}</b> of {group.year} play time
+                          </span>
+                        </div>
+                      )}
+                      {game.note && <p class="glog__note">{game.note}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              {group.minor.length > 0 && (
+                <div class="glog__minor">
+                  <p class="glog__minortitle label">
+                    Also played <span>// under 1% each</span>
                   </p>
-                  {game.note && <p class="glog__note">{game.note}</p>}
-                </li>
-              ))}
-            </ul>
+                  <ul class="glog__grid">
+                    {group.minor.map((game) => (
+                      <li>
+                        <a
+                          class="glog__tile"
+                          href={store(game) || undefined}
+                          target={store(game) ? "_blank" : undefined}
+                          rel={store(game) ? "noopener" : undefined}
+                        >
+                          {cover(game) && (
+                            <img src={cover(game)} alt="" loading="lazy" width="460" height="215" />
+                          )}
+                          <span class="glog__tilename">{game.name}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
           </li>
         ))}
       </ol>

@@ -68,7 +68,7 @@ The `src/config.ts` exports a `siteConfig` object with these sections:
 - skills: category name -> string[]
 - stats: array of {label, short, value} for the radar chart on the Status page (`short` is the code printed on the chart). Currently empty, which hides the chart; it shows with three or more entries
 - experience: array of {company, title, dateRange, location, bullets}
-- games: array of {name, year, until, status, platform, hours, rating, note} for the game log at the top of the Side Quests page (`GameLog.astro`). Only name, year and status (`Playing`, `Cleared`, `Dropped`) are required; games are grouped by `until ?? year`, newest first. A logged game also unlocks Side Quests in the menu
+- games: array of {name, year, until, status, platform, hours, rating, note, steam, share} for the game log at the top of the Side Quests page (`GameLog.astro`). Only name and year are required. `status` is `Playing`, `Cleared` or `Dropped`; `steam` is the Steam app ID, whose cover is a downloaded file at `public/games/<id>.jpg`; `share` is the percent of that year's play time from Steam Replay (0.5 stands for "<1%"). Games are grouped by `until ?? year`, newest first; games under 1% with no status, rating or note are shown as small covers under "Also played". A logged game also unlocks Side Quests in the menu
 - education: array of {school, degree, dateRange, location, achievements, incoming} (`incoming: true` is optional and marks a programme that has not started)
 
 On the Career page an entry with `incoming: true` (or a `dateRange` containing "Incoming") is stamped Incoming, a `dateRange` containing "Present" is stamped Active, and anything else is Cleared. The Status page shows the first school that is not incoming.

@@ -1600,10 +1600,10 @@ kbd {
 }
 
 /* ---- Side Quests game log ---- */
-/* A timeline: one row per year, the year on the left, its games on the
-   right, joined by a vertical rule. */
+/* A timeline: one row per year, the year and its summary on the left, its
+   games on the right, joined by a vertical rule. */
 .glog {
-  max-width: 980px;
+  max-width: 1080px;
   margin-bottom: 48px;
 }
 
@@ -1613,7 +1613,8 @@ kbd {
   color: var(--color-pop);
 }
 
-.glog__title span {
+.glog__title span,
+.glog__minortitle span {
   color: var(--color-muted);
 }
 
@@ -1623,29 +1624,52 @@ kbd {
 
 .glog__year {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-columns: 128px minmax(0, 1fr);
   gap: 0 28px;
 }
 
-.glog__yearno {
-  position: relative;
+.glog__yearhead {
   padding-top: 6px;
+}
+
+.glog__yearno {
   color: var(--color-main);
   font-size: 2.6rem;
   line-height: 1;
 }
 
+.glog__stats {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+  color: var(--color-muted);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.glog__stats span:first-child {
+  color: var(--color-type);
+}
+
+.glog__body {
+  padding: 0 0 30px 28px;
+  border-left: 2px solid var(--color-line);
+}
+
 .glog__games {
   display: grid;
   gap: 10px;
-  padding: 0 0 26px 28px;
-  border-left: 2px solid var(--color-line);
 }
 
 .glog__game {
   position: relative;
-  padding: 14px 22px 14px 24px;
+  display: grid;
   background: var(--color-panel);
+}
+
+.glog__game--cover {
+  grid-template-columns: 200px minmax(0, 1fr);
 }
 
 /* Node on the timeline rule, level with each game. */
@@ -1661,6 +1685,32 @@ kbd {
   rotate: 45deg;
 }
 
+.glog__cover {
+  display: block;
+  overflow: hidden;
+  background: var(--color-line);
+}
+
+.glog__cover img,
+.glog__tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.2s ease;
+}
+
+.glog__cover:hover img,
+.glog__tile:hover img,
+.glog__tile:focus-visible img {
+  scale: 1.05;
+}
+
+.glog__info {
+  min-width: 0;
+  padding: 14px 22px 14px 22px;
+}
+
 .glog__head {
   display: flex;
   flex-wrap: wrap;
@@ -1670,9 +1720,14 @@ kbd {
 }
 
 .glog__name {
-  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
   line-height: 1.05;
   text-transform: uppercase;
+}
+
+.glog__name a:hover,
+.glog__name a:focus-visible {
+  color: var(--color-pop);
 }
 
 .glog__stamp {
@@ -1701,11 +1756,92 @@ kbd {
   font-size: 14px;
 }
 
+/* Share of the year's play time, as a skewed bar. */
+.glog__share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.glog__bar {
+  height: 8px;
+  background: var(--color-line);
+  transform: skewX(var(--skew));
+}
+
+.glog__bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-main);
+}
+
+.glog__sharetext {
+  color: var(--color-muted);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.glog__sharetext b {
+  color: var(--color-type);
+  font-size: 13px;
+}
+
 .glog__note {
   margin-top: 8px;
   font-size: 13px;
   line-height: 1.6;
   opacity: 0.85;
+}
+
+/* Games under 1% of play time: a wall of small covers. */
+.glog__minor {
+  margin-top: 22px;
+}
+
+.glog__minortitle {
+  margin-bottom: 10px;
+}
+
+.glog__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.glog__tile {
+  display: grid;
+  gap: 6px;
+  outline: none;
+}
+
+.glog__tile img {
+  aspect-ratio: 460 / 215;
+  height: auto;
+  background: var(--color-panel);
+  opacity: 0.85;
+}
+
+.glog__tile:hover img,
+.glog__tile:focus-visible img {
+  opacity: 1;
+}
+
+.glog__tilename {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glog__tile:hover .glog__tilename,
+.glog__tile:focus-visible .glog__tilename {
+  color: var(--color-type);
 }
 
 /* ---- Side Quests filter ---- */
@@ -2058,21 +2194,47 @@ kbd {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .glog__yearhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin-bottom: 12px;
+  }
+
   .glog__yearno {
-    margin-bottom: 10px;
     font-size: 2rem;
   }
 
-  .glog__games {
+  .glog__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin-top: 0;
+  }
+
+  .glog__body {
     padding-left: 22px;
   }
 
-  .glog__game {
-    padding: 12px 16px 12px 18px;
+  .glog__game--cover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .glog__cover {
+    aspect-ratio: 460 / 215;
+  }
+
+  .glog__info {
+    padding: 12px 16px;
   }
 
   .glog__game::before {
     left: -30px;
+  }
+
+  .glog__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .entry__date {
