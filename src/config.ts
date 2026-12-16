@@ -156,6 +156,61 @@ export const siteConfig = {
       achievements: ["CGPA: 3.9/4.0"],
     },
   ],
+
+  // Game log at the top of the Side Quests page, grouped by year, newest
+  // first. Only `name` and `year` are required. Example:
+  // { name: "Game title", year: 2024, status: "Cleared", platform: "PC",
+  //   hours: 80, rating: 9, note: "One line on what it was like.",
+  //   steam: 123456, share: 12 }
+  // `until`: a later year, for a game played across several years; the game
+  //   is listed under that later year.
+  // `steam`: the Steam app ID (the number in the game's store URL). The cover
+  //   is read from public/games/<id>.jpg and the card links to the store page.
+  // `share`: percent of that year's play time, as Steam Replay reports it.
+  //   Use 0.5 for Steam's "<1%". Games under 1% that have no status, rating
+  //   or note are shown as small covers under "Also played".
+  // The 2026 entries come from Steam Replay 2026 (Jan 1 to Dec 14). Statuses
+  // there: Cleared marks a completed achievement set; Overwatch is Playing.
+  games: [
+    { name: "Overwatch", year: 2026, status: "Playing", platform: "Steam", steam: 2357570, share: 78 },
+    { name: "Resident Evil Requiem", year: 2026, status: "Cleared", platform: "Steam", steam: 3764200, share: 6 },
+    { name: "Silent Hill f", year: 2026, status: "Cleared", platform: "Steam", steam: 2947440, share: 5 },
+    { name: "Onimusha: Way of the Sword", year: 2026, platform: "Steam", steam: 2638890, share: 4 },
+    { name: "Hades II", year: 2026, platform: "Steam", steam: 1145350, share: 2 },
+    { name: "Apex Legends", year: 2026, platform: "Steam", steam: 1172470, share: 1 },
+    { name: "Dark Souls III", year: 2026, status: "Cleared", platform: "Steam", steam: 374320, share: 1 },
+    { name: "Reanimal", year: 2026, platform: "Steam", steam: 2129530, share: 0.5 },
+    { name: "Resident Evil 5", year: 2026, platform: "Steam", steam: 21690, share: 0.5 },
+    { name: "Balatro", year: 2026, platform: "Steam", steam: 2379780, share: 0.5 },
+    { name: "Hogwarts Legacy", year: 2026, platform: "Steam", steam: 990080, share: 0.5 },
+    { name: "Forza Horizon 6", year: 2026, platform: "Steam", steam: 2483190, share: 0.5 },
+    { name: "Baldur's Gate 3", year: 2026, platform: "Steam", steam: 1086940, share: 0.5 },
+    { name: "Final Fantasy VII Rebirth", year: 2026, platform: "Steam", steam: 2909400, share: 0.5 },
+    { name: "Monster Hunter Wilds", year: 2026, platform: "Steam", steam: 2246340, share: 0.5 },
+    { name: "Goose Goose Duck", year: 2026, platform: "Steam", steam: 1568590, share: 0.5 },
+    { name: "Screaming Chicken: Ultimate Showdown", year: 2026, platform: "Steam", steam: 1194250, share: 0.5 },
+    { name: "Resident Evil 6", year: 2026, platform: "Steam", steam: 221040, share: 0.5 },
+    { name: "Tengami", year: 2026, platform: "Steam", steam: 299680, share: 0.5 },
+    { name: "Overcooked! All You Can Eat", year: 2026, platform: "Steam", steam: 1243830, share: 0.5 },
+  ] as Game[],
+};
+
+export type GameStatus = "Playing" | "Cleared" | "Dropped";
+
+export type Game = {
+  name: string;
+  year: number;
+  until?: number;
+  status?: GameStatus;
+  platform?: string;
+  hours?: number;
+  /** Out of 10. */
+  rating?: number;
+  note?: string;
+  /** Steam app ID: cover from public/games/<id>.jpg, link to the store. */
+  steam?: number;
+  /** Percent of that year's play time; under 1 shows as "<1%". */
+  share?: number;
 };
 
 /** True for an entry that has not started yet (see `education` above). */
