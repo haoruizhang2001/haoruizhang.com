@@ -11,7 +11,9 @@ import {
   gameHours,
   gameSpan,
   gameStampClass,
+  gameStatus,
   gameYear,
+  formatDate,
   getGames,
 } from "../../../lib/content";
 import { videoEmbed } from "../../../lib/video";
@@ -33,6 +35,17 @@ const meta = [
   data.hours !== undefined ? gameHours(data.hours) : undefined,
   gameAchievements(data),
 ].filter(Boolean) as string[];
+const status = gameStatus(game);
+// Dates read from Steam achievements: when it was beaten, and when the last
+// achievement fell.
+const milestones = [
+  data.cleared && {
+    label: "Cleared",
+    date: formatDate(data.cleared),
+    via: data.clearedBy,
+  },
+  data.perfected && { label: "100%", date: formatDate(data.perfected) },
+].filter(Boolean) as { label: string; date: string; via?: string }[];
 const store = data.steam ? `https://store.steampowered.com/app/${data.steam}/` : "";
 const isEmpty = !videos.length && !hasNotes && !data.screenshots.length;
 
@@ -56,8 +69,8 @@ const next = () => step++;
         <p class="label ghero__kicker">Side quest // Game log {gameYear(game)}</p>
         <h1 class="ghero__title display">{data.name}</h1>
         <div class="ghero__marks">
-          {data.status && (
-            <span class:list={["stamp", gameStampClass[data.status]]}>{data.status}</span>
+          {status && (
+            <span class:list={["stamp", gameStampClass[status]]}>{status}</span>
           )}
           {data.achievements && (
             <span class="ghero__trophy">
@@ -66,6 +79,19 @@ const next = () => step++;
             </span>
           )}
         </div>
+        {milestones.length > 0 && (
+          <dl class="ghero__dates">
+            {milestones.map((m) => (
+              <div>
+                <dt>{m.label}</dt>
+                <dd>
+                  <time datetime={m.date}>{m.date}</time>
+                  {m.via && <span> // achievement “{m.via}”</span>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <p class="ghero__meta">
           {meta.map((item) => <span>{item}</span>)}
           {data.rating !== undefined && (

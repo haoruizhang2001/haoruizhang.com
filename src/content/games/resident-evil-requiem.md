@@ -1,7 +1,9 @@
 ---
 name: "Resident Evil Requiem"
 year: 2026
-status: "Cleared"
+cleared: 2026-03-13
+clearedBy: "Rookie Agent"
+perfected: 2026-03-28
 achievements: true
 platform: "Steam"
 hours: 45

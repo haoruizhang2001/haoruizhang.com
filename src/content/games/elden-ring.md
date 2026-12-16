@@ -1,7 +1,9 @@
 ---
 name: "Elden Ring"
 year: 2024
-status: "Cleared"
+cleared: 2024-10-24
+clearedBy: "Age of the Stars"
+perfected: 2024-10-24
 achievements: true
 platform: "Steam"
 hours: 58
