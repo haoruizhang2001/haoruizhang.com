@@ -7,6 +7,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 import TrophyIcon from "../../../components/TrophyIcon.astro";
 import {
   gameCover,
+  gameHours,
   gameSpan,
   gameStampClass,
   gameYear,
@@ -28,7 +29,7 @@ const videos = data.videos.map((video) => ({ ...video, embed: videoEmbed(video.u
 const meta = [
   gameSpan(game) || String(data.year),
   data.platform,
-  data.hours !== undefined ? `${data.hours} H` : undefined,
+  data.hours !== undefined ? gameHours(data.hours) : undefined,
 ].filter(Boolean) as string[];
 const store = data.steam ? `https://store.steampowered.com/app/${data.steam}/` : "";
 const isEmpty = !videos.length && !hasNotes && !data.screenshots.length;

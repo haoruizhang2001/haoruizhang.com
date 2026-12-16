@@ -49,3 +49,8 @@ export const gameStampClass = {
   Cleared: "",
   Dropped: "stamp--muted",
 } as const;
+
+// All-time hours, as Steam reports them, e.g. "1,010 h all time".
+// Steam counts in minutes, so 0 means a few minutes at most.
+export const gameHours = (hours: number) =>
+  `${hours > 0 ? hours.toLocaleString("en-US", { maximumFractionDigits: 1 }) : "<0.1"} h all time`;
