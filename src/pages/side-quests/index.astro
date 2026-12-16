@@ -1,0 +1,90 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHead from "../../components/PageHead.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import { siteConfig } from "../../config";
+import { sideQuestCategories } from "../../content.config";
+import { formatDate, getSideQuests, readingMinutes } from "../../lib/content";
+
+const entries = await getSideQuests();
+
+// Filter options: only categories that have posts. The filter itself is
+// plain radio buttons; global.css hides the other posts with :has().
+const categories = sideQuestCategories
+  .map((name) => ({
+    name,
+    count: entries.filter((entry) => entry.data.category === name).length,
+  }))
+  .filter((category) => category.count > 0);
+---
+
+<BaseLayout
+  title="Side Quests"
+  description={`Games and life outside work, by ${siteConfig.name}.`}
+  back={{ href: "/", label: "Menu" }}
+>
+  <main class="page quests">
+    <PageHead
+      section="side-quests"
+      desc="Off the main path: games and life, newest first."
+    />
+
+    {
+      entries.length > 0 ? (
+        <>
+          {categories.length > 1 && (
+            <fieldset class="filter enter" style="--i:2">
+              <legend class="sr-only">Show posts in</legend>
+              {[{ name: "All", count: entries.length }, ...categories].map(
+                (option, i) => (
+                  <label class="filter__opt">
+                    <input
+                      class="sr-only"
+                      type="radio"
+                      name="quest-filter"
+                      value={option.name.toLowerCase()}
+                      checked={i === 0}
+                    />
+                    {option.name}
+                    <span class="filter__count">{option.count}</span>
+                  </label>
+                ),
+              )}
+            </fieldset>
+          )}
+
+          <ul class="entries">
+            {entries.map((entry, i) => (
+              <li
+                class="enter"
+                style={`--i:${i + 3}`}
+                data-category={entry.data.category.toLowerCase()}
+              >
+                <a class="entry" href={`/side-quests/${entry.id}/`}>
+                  <span class="entry__date">
+                    <span class="entry__day">{formatDate(entry.data.date)}</span>
+                    <span class="entry__cat">{entry.data.category}</span>
+                  </span>
+                  <span class="entry__main">
+                    <span class="entry__title">{entry.data.title}</span>
+                    {entry.data.summary && (
+                      <span class="entry__summary">{entry.data.summary}</span>
+                    )}
+                    <span class="entry__meta">
+                      {readingMinutes(entry.body)} MIN READ
+                      {entry.data.tags.map((tag) => ` #${tag.toUpperCase()}`)}
+                      {entry.data.draft && " · DRAFT"}
+                    </span>
+                  </span>
+                  <span class="entry__go" aria-hidden="true">▶</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <EmptyState message="The first side quest is not written yet" />
+      )
+    }
+  </main>
+</BaseLayout>

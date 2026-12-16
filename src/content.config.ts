@@ -1,12 +1,17 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 
-// Journal: posts and notes. One Markdown file per entry in src/content/journal/.
-const journal = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/journal" }),
+// Side Quests: personal posts about games and life outside work. One Markdown
+// file per entry in src/content/side-quests/.
+export const sideQuestCategories = ["Games", "Life"] as const;
+
+const sideQuests = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/side-quests" }),
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
+    // Which filter the post sits under on the Side Quests page.
+    category: z.enum(sideQuestCategories),
     summary: z.string().optional(),
     tags: z.array(z.string()).default([]),
     // Drafts show up in `npm run dev` only, never in the built site.
@@ -48,4 +53,4 @@ const research = defineCollection({
   }),
 });
 
-export const collections = { journal, research };
+export const collections = { sideQuests, research };

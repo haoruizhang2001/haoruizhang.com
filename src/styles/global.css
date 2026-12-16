@@ -1279,7 +1279,7 @@ kbd {
   height: 30px;
 }
 
-/* ---- Journal / reading layout ---- */
+/* ---- Reading layout (side quests and research files) ---- */
 .read {
   max-width: 780px;
   margin: 0 auto;
@@ -1595,7 +1595,58 @@ kbd {
   color: var(--color-main);
 }
 
-/* ---- Journal list ---- */
+/* ---- Side Quests filter ---- */
+/* Radio buttons, visually hidden; the checked one hides the other posts. */
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+}
+
+.filter__opt {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 16px;
+  border: 1px solid var(--color-line);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: skewX(var(--skew));
+  cursor: pointer;
+  transition: background-color 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.filter__opt:hover {
+  border-color: var(--color-main);
+}
+
+.filter__opt:has(:checked) {
+  background: var(--color-main);
+  border-color: var(--color-main);
+  color: var(--color-on-main);
+}
+
+.filter__opt:has(:focus-visible) {
+  outline: 2px solid var(--color-pop);
+  outline-offset: 3px;
+}
+
+.filter__count {
+  opacity: 0.7;
+}
+
+.quests:has(.filter input[value="games"]:checked)
+  .entries > li:not([data-category="games"]),
+.quests:has(.filter input[value="life"]:checked)
+  .entries > li:not([data-category="life"]) {
+  display: none;
+}
+
+/* ---- Post list (Side Quests) ---- */
 .entries {
   display: grid;
   gap: 12px;
@@ -1638,9 +1689,26 @@ kbd {
 }
 
 .entry__date {
+  display: grid;
+  gap: 4px;
   font-size: 12px;
   letter-spacing: 0.06em;
+}
+
+.entry__day {
   opacity: 0.75;
+}
+
+.entry__cat {
+  color: var(--color-pop);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.entry:hover .entry__cat,
+.entry:focus-visible .entry__cat {
+  color: var(--color-main);
 }
 
 .entry__main {
@@ -1875,6 +1943,9 @@ kbd {
 
   .entry__date {
     grid-column: 1 / -1;
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 14px;
   }
 
   .entry:hover,
