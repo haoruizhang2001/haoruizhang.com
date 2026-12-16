@@ -9,8 +9,8 @@ const newestFirst = (
   b: { data: { date: Date } },
 ) => b.data.date.getTime() - a.data.date.getTime();
 
-export async function getJournal() {
-  return (await getCollection("journal", visible)).sort(newestFirst);
+export async function getSideQuests() {
+  return (await getCollection("sideQuests", visible)).sort(newestFirst);
 }
 
 // Research is ordered by `order` (lowest first), then newest first.

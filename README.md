@@ -2,7 +2,7 @@
 
 Source for my personal portfolio site, live at **[haoruizhang.com](https://haoruizhang.com)**.
 
-I'm Henry (Haorui) Zhang, a data scientist working across machine learning, LLM/AI systems and quantitative finance. The site is laid out like a game menu: a title screen with a command list, one page per section (status, career, research, journal), and a full-screen wipe between pages. My background, skills, experience and education live in one file, [`src/config.ts`](src/config.ts). Journal posts, research write-ups and projects are Markdown files under [`src/content/`](src/content/).
+I'm Henry (Haorui) Zhang, a data scientist working across machine learning, LLM/AI systems and quantitative finance. The site is laid out like a game menu: a title screen with a command list, one page per section (status, career, research, side quests), and a full-screen wipe between pages. My background, skills, experience and education live in one file, [`src/config.ts`](src/config.ts). Side quests (posts about games and life), research write-ups and projects are Markdown files under [`src/content/`](src/content/).
 
 ## Stack
 
@@ -19,11 +19,11 @@ src/
   config.ts            # profile content: name, bio, skills, stats, experience, education
   content.config.ts    # schemas for the two Markdown collections
   content/
-    journal/           # one .md per post
+    side-quests/       # one .md per post (category: Games or Life)
     research/          # one .md per research file or project
   menu.ts              # the sections shown on the title screen
   layouts/BaseLayout.astro   # head, page transition, keyboard handling
-  pages/               # index (menu), status, career, research/, journal/, 404
+  pages/               # index (menu), status, career, research/, side-quests/, 404
   components/          # PageHead, Reading, SocialLinks, EmptyState, LockIcon
   styles/global.css    # design tokens and all component styles
 public/
@@ -41,7 +41,7 @@ scripts/
 
 ## Writing
 
-Add a Markdown file to `src/content/journal/` or `src/content/research/`; the front matter fields are defined in `src/content.config.ts`. An entry with `draft: true` is visible under `npm run dev` only. Research and Journal show as locked on the title screen until each has a published entry. The `sample-*.md` files are drafts that show what the layouts support.
+Add a Markdown file to `src/content/side-quests/` or `src/content/research/`; the front matter fields are defined in `src/content.config.ts`. An entry with `draft: true` is visible under `npm run dev` only. Research and Side Quests show as locked on the title screen until each has a published entry. The `sample-*.md` files are drafts that show what the layouts support.
 
 ## Link preview and icons
 

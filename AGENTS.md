@@ -24,18 +24,18 @@ npm run preview   # Preview production build
 ## Architecture
 
 - **Profile content** (`src/config.ts`): Single source of truth for name, bio, skills, stats, experience and education
-- **Long-form content** (`src/content/journal/`, `src/content/research/`): One Markdown file per entry; schemas are in `src/content.config.ts`. Research holds papers, ongoing work and finished projects (there is no separate Projects section; `/projects` redirects to `/research/`)
+- **Long-form content** (`src/content/side-quests/`, `src/content/research/`): One Markdown file per entry; schemas are in `src/content.config.ts`. Side Quests are personal posts about games and life; each has a `category` (`Games` or `Life`) that the list page filters by with CSS-only radio buttons (the section was called Journal; `/journal` redirects to `/side-quests/`). Research holds papers, ongoing work and finished projects (there is no separate Projects section; `/projects` redirects to `/research/`)
 - **Menu** (`src/menu.ts`): The list of sections, with numbering and locked state. Page headings read from it
 - **Layout** (`src/layouts/BaseLayout.astro`): `<head>`, HUD (back control), the wipe overlay, and the one client script (page transition, menu and quest-log keyboard handling)
-- **Pages** (`src/pages/`): `index` (title screen and menu), `status`, `career`, `research/`, `journal/`, `404`
-- **Components** (`src/components/`): `PageHead`, `Reading` (long-form layout shared by journal and research entries), `SocialLinks`, `EmptyState`, `LockIcon`
+- **Pages** (`src/pages/`): `index` (title screen and menu), `status`, `career`, `research/`, `side-quests/`, `404`
+- **Components** (`src/components/`): `PageHead`, `Reading` (long-form layout shared by side quests and research entries), `SocialLinks`, `EmptyState`, `LockIcon`
 - **Styles** (`src/styles/global.css`): Design tokens in `@theme`, then one block of classes per screen
 
 ### Key Architectural Decisions
 
 1. **Single Configuration File**: Profile content is managed through `src/config.ts`
-2. **Conditional Rendering**: A section disappears from the menu when its data is removed from the config. Research and Journal instead stay in the menu as locked slots until they have a published entry
-3. **Drafts**: Entries with `draft: true` show under `npm run dev` only. The journal `sample-*.md` file is a draft that demonstrates the layout
+2. **Conditional Rendering**: A section disappears from the menu when its data is removed from the config. Research and Side Quests instead stay in the menu as locked slots until they have a published entry
+3. **Drafts**: Entries with `draft: true` show under `npm run dev` only. The side-quests `sample-*.md` files are drafts that demonstrate the layout
 4. **Research order and honesty**: Research files sort by `order` (lowest first), then newest `date`; a file without `order` counts as 0, so new work lands above the numbered archive. `date` is optional. Finished projects use status `Completed` and no publication venue (`venue` may name the course or team instead); the Google Scholar citation tags are emitted only for `Published` and `Working paper`
 5. **Accent Color System**: `accentColor` and `secondaryColor` in the config are set on `<html>` as `--color-main` and `--color-pop`; every other colour is a token in `global.css`
 6. **Three levels of styling**: Menu and transitions at full intensity, list pages in between, and reading pages (`Reading.astro`) kept plain so long text stays readable

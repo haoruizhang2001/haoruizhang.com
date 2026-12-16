@@ -2,10 +2,10 @@
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Reading from "../../components/Reading.astro";
-import { formatDate, getJournal, readingMinutes } from "../../lib/content";
+import { formatDate, getSideQuests, readingMinutes } from "../../lib/content";
 
 export async function getStaticPaths() {
-  const entries = await getJournal();
+  const entries = await getSideQuests();
   return entries.map((entry) => ({
     params: { slug: entry.id },
     props: { entry },
@@ -25,11 +25,11 @@ const meta = [
 <BaseLayout
   title={entry.data.title}
   description={entry.data.summary}
-  back={{ href: "/journal/", label: "Journal" }}
+  back={{ href: "/side-quests/", label: "Side Quests" }}
 >
   <main class="page">
     <Reading
-      kicker="JOURNAL"
+      kicker={`SIDE QUEST · ${entry.data.category.toUpperCase()}`}
       meta={meta}
       title={entry.data.title}
       draft={entry.data.draft}

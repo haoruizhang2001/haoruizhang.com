@@ -1,11 +1,11 @@
 import { siteConfig } from "./config";
-import { getJournal, getResearch } from "./lib/content";
+import { getResearch, getSideQuests } from "./lib/content";
 
 export type SectionKey =
   | "status"
   | "career"
   | "research"
-  | "journal";
+  | "side-quests";
 
 export type MenuItem = {
   key: SectionKey;
@@ -19,11 +19,14 @@ export type MenuItem = {
 
 /**
  * The main menu. Sections backed by src/config.ts disappear when their data
- * is removed; Research and Journal stay visible as locked slots until their
+ * is removed; Research and Side Quests stay visible as locked slots until their
  * first entry is published.
  */
 export async function getMenu(): Promise<MenuItem[]> {
-  const [research, journal] = await Promise.all([getResearch(), getJournal()]);
+  const [research, sideQuests] = await Promise.all([
+    getResearch(),
+    getSideQuests(),
+  ]);
   const hasCareer =
     (siteConfig.experience?.length ?? 0) + (siteConfig.education?.length ?? 0) >
     0;
@@ -56,13 +59,13 @@ export async function getMenu(): Promise<MenuItem[]> {
       show: true,
     },
     {
-      key: "journal",
-      label: "Journal",
-      href: "/journal/",
-      desc: journal.length
-        ? "Posts and notes"
-        : "Locked: the first entry is not written yet",
-      locked: journal.length === 0,
+      key: "side-quests",
+      label: "Side Quests",
+      href: "/side-quests/",
+      desc: sideQuests.length
+        ? "Off the main path: games and life"
+        : "Locked: the first side quest is not written yet",
+      locked: sideQuests.length === 0,
       show: true,
     },
   ];
