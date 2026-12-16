@@ -1,0 +1,161 @@
+---
+// One game's page: cover and details, then recordings (YouTube or Bilibili
+// embeds), the write-up from the game's Markdown file, and screenshots.
+import { render } from "astro:content";
+import { Image } from "astro:assets";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import TrophyIcon from "../../../components/TrophyIcon.astro";
+import {
+  gameCover,
+  gameSpan,
+  gameStampClass,
+  gameYear,
+  getGames,
+} from "../../../lib/content";
+import { videoEmbed } from "../../../lib/video";
+
+export async function getStaticPaths() {
+  const games = await getGames();
+  return games.map((game) => ({ params: { slug: game.id }, props: { game } }));
+}
+
+const { game } = Astro.props;
+const { data } = game;
+const { Content } = await render(game);
+const hasNotes = Boolean(game.body?.trim());
+
+const videos = data.videos.map((video) => ({ ...video, embed: videoEmbed(video.url) }));
+const meta = [
+  gameSpan(game) || String(data.year),
+  data.platform,
+  data.hours !== undefined ? `${data.hours} H` : undefined,
+].filter(Boolean) as string[];
+const store = data.steam ? `https://store.steampowered.com/app/${data.steam}/` : "";
+const isEmpty = !videos.length && !hasNotes && !data.screenshots.length;
+
+let step = 2;
+const next = () => step++;
+---
+
+<BaseLayout
+  title={data.name}
+  description={data.note ?? `${data.name}: recordings, notes and screenshots.`}
+  back={{ href: "/side-quests/", label: "Side Quests" }}
+>
+  <main class="page gpage">
+    <header class:list={["ghero", gameCover(game) && "ghero--cover"]}>
+      {gameCover(game) && (
+        <div class="ghero__cover enter" style="--i:0;--enter-x:-28px">
+          <img src={gameCover(game)} alt="" width="460" height="215" />
+        </div>
+      )}
+      <div class="ghero__info enter" style="--i:1">
+        <p class="label ghero__kicker">Side quest // Game log {gameYear(game)}</p>
+        <h1 class="ghero__title display">{data.name}</h1>
+        <div class="ghero__marks">
+          {data.status && (
+            <span class:list={["stamp", gameStampClass[data.status]]}>{data.status}</span>
+          )}
+          {data.achievements && (
+            <span class="ghero__trophy">
+              <TrophyIcon class="ghero__trophyicon" />
+              100% achievements
+            </span>
+          )}
+        </div>
+        <p class="ghero__meta">
+          {meta.map((item) => <span>{item}</span>)}
+          {data.rating !== undefined && (
+            <span class="glog__rating">
+              <b>{data.rating}</b>/10
+            </span>
+          )}
+          {store && (
+            <a class="ghero__store" href={store} target="_blank" rel="noopener">
+              Steam page ↗
+            </a>
+          )}
+        </p>
+        {data.note && <p class="ghero__note">{data.note}</p>}
+      </div>
+    </header>
+
+    {
+      videos.length > 0 && (
+        <section class="gsec enter" style={`--i:${next()}`} aria-labelledby="g-videos">
+          <h2 id="g-videos" class="gsec__title label">
+            Recordings <span>// {videos.length}</span>
+          </h2>
+          <ul class="gvideos">
+            {videos.map((video) => (
+              <li class="gvideo">
+                {video.embed ? (
+                  <div class="gvideo__frame">
+                    <iframe
+                      src={video.embed.src}
+                      title={video.title ?? `${data.name} (${video.embed.site})`}
+                      loading="lazy"
+                      allow="encrypted-media; picture-in-picture; fullscreen"
+                      allowfullscreen
+                      referrerpolicy="strict-origin-when-cross-origin"
+                    />
+                  </div>
+                ) : null}
+                <p class="gvideo__caption">
+                  <span>{video.title ?? "Recording"}</span>
+                  <a href={video.url} target="_blank" rel="noopener">
+                    {video.embed ? `Open on ${video.embed.site}` : "Open"} ↗
+                  </a>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      hasNotes && (
+        <section class="gsec gsec--notes enter" style={`--i:${next()}`} aria-labelledby="g-notes">
+          <h2 id="g-notes" class="gsec__title label">Notes</h2>
+          <article class="sheet gnotes">
+            <Content />
+          </article>
+        </section>
+      )
+    }
+
+    {
+      data.screenshots.length > 0 && (
+        <section class="gsec enter" style={`--i:${next()}`} aria-labelledby="g-shots">
+          <h2 id="g-shots" class="gsec__title label">
+            Screenshots <span>// {data.screenshots.length}</span>
+          </h2>
+          <ul class="gshots">
+            {data.screenshots.map((shot) => (
+              <li>
+                <a class="gshot" href={shot.src.src} target="_blank" rel="noopener">
+                  <Image
+                    src={shot.src}
+                    alt={shot.caption ?? `${data.name} screenshot`}
+                    widths={[480, 960]}
+                    sizes="(max-width: 900px) 100vw, 480px"
+                  />
+                </a>
+                {shot.caption && <p class="gshot__caption">{shot.caption}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      isEmpty && (
+        <p class="panel gempty label enter" style={`--i:${next()}`}>
+          No recordings, notes or screenshots logged yet
+        </p>
+      )
+    }
+  </main>
+</BaseLayout>

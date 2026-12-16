@@ -1,5 +1,5 @@
 import { siteConfig } from "./config";
-import { getResearch, getSideQuests } from "./lib/content";
+import { getGames, getResearch, getSideQuests } from "./lib/content";
 
 export type SectionKey =
   | "status"
@@ -20,16 +20,17 @@ export type MenuItem = {
 /**
  * The main menu. Sections backed by src/config.ts disappear when their data
  * is removed; Research and Side Quests stay visible as locked slots until they have
- * content (for Side Quests, a published post or a game in the config).
+ * content (for Side Quests, a published post or a game file).
  */
 export async function getMenu(): Promise<MenuItem[]> {
-  const [research, sideQuests] = await Promise.all([
+  const [research, sideQuests, games] = await Promise.all([
     getResearch(),
     getSideQuests(),
+    getGames(),
   ]);
   // Side Quests opens with either a published post or a logged game.
   const hasSideQuests =
-    sideQuests.length + (siteConfig.games?.length ?? 0) > 0;
+    sideQuests.length + games.length > 0;
   const hasCareer =
     (siteConfig.experience?.length ?? 0) + (siteConfig.education?.length ?? 0) >
     0;

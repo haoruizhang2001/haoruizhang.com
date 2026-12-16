@@ -5,14 +5,20 @@ import EmptyState from "../../components/EmptyState.astro";
 import GameLog from "../../components/GameLog.astro";
 import { siteConfig } from "../../config";
 import { sideQuestCategories } from "../../content.config";
-import { formatDate, getSideQuests, readingMinutes } from "../../lib/content";
+import {
+  formatDate,
+  gameYear,
+  getGames,
+  getSideQuests,
+  readingMinutes,
+} from "../../lib/content";
 
 const entries = await getSideQuests();
-const games = siteConfig.games ?? [];
+const games = await getGames();
 
 // Animation order: the game log takes one step for its title and one per
 // year, then the posts follow.
-const gameYears = new Set(games.map((game) => game.until ?? game.year)).size;
+const gameYears = new Set(games.map(gameYear)).size;
 const postsStart = games.length > 0 ? 3 + gameYears : 2;
 
 // Filter options: only categories that have posts. The filter itself is

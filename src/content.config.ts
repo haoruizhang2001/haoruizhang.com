@@ -53,4 +53,44 @@ const research = defineCollection({
   }),
 });
 
-export const collections = { sideQuests, research };
+// Games: the game log on the Side Quests page, one Markdown file per game in
+// src/content/games/. The file name is the game page's URL
+// (/side-quests/games/<file name>/); the body is the write-up on that page.
+const games = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/games" }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      year: z.number().int(),
+      // A later year, for a game played across several years; the game is
+      // listed under that later year.
+      until: z.number().int().optional(),
+      // Cleared means the game was beaten.
+      status: z.enum(["Playing", "Cleared", "Dropped"]).optional(),
+      // Every achievement unlocked: a trophy mark, separate from the status.
+      achievements: z.boolean().default(false),
+      platform: z.string().optional(),
+      hours: z.number().optional(),
+      // Out of 10.
+      rating: z.number().min(0).max(10).optional(),
+      // One line, shown on the Side Quests page and under the title.
+      note: z.string().optional(),
+      // Steam app ID: the cover is public/games/<id>.jpg, and the game page
+      // links to the store page.
+      steam: z.number().int().optional(),
+      // Percent of that year's play time from Steam Replay (0.5 stands for
+      // "<1%"). Not shown: it orders the year's games and decides which go
+      // under "Also played".
+      share: z.number().optional(),
+      // YouTube or Bilibili links; each is embedded on the game page.
+      videos: z
+        .array(z.object({ url: z.string().url(), title: z.string().optional() }))
+        .default([]),
+      // Image files next to this Markdown file, e.g. ./silent-hill-f/01.jpg.
+      screenshots: z
+        .array(z.object({ src: image(), caption: z.string().optional() }))
+        .default([]),
+    }),
+});
+
+export const collections = { sideQuests, research, games };
