@@ -1,4 +1,6 @@
 import { getCollection } from "astro:content";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 
 // Drafts are visible while developing and left out of the built site.
 const visible = (entry: { data: { draft: boolean } }) =>
@@ -37,8 +39,17 @@ export async function getGames() {
 export const gameYear = (game: GameEntry) => game.data.until ?? game.data.year;
 
 export const gameHref = (game: GameEntry) => `/side-quests/games/${game.id}/`;
+// The cover: public/games/<steam app id>.jpg, else for a PlayStation game
+// public/games/psn-<PSNProfiles id>.jpg (its Steam store image, where the game
+// is also sold on Steam). No file, no cover.
+const coverFile = (name: string) =>
+  existsSync(join(process.cwd(), "public", "games", name)) ? `/games/${name}` : "";
 export const gameCover = (game: GameEntry) =>
-  game.data.steam ? `/games/${game.data.steam}.jpg` : "";
+  game.data.steam
+    ? `/games/${game.data.steam}.jpg`
+    : game.data.psn
+      ? coverFile(`psn-${game.data.psn.split("-")[0]}.jpg`)
+      : "";
 export const gameSpan = (game: GameEntry) =>
   game.data.until && game.data.until !== game.data.year
     ? `${game.data.year} – ${game.data.until}`
@@ -46,29 +57,29 @@ export const gameSpan = (game: GameEntry) =>
 // Class for each status stamp (see `.stamp` in global.css).
 export const gameStampClass = {
   Playing: "stamp--solid",
+  "100% Achievements": "",
   Cleared: "",
   Dropped: "stamp--muted",
 } as const;
 
-// The status shown: the one in the file, else Cleared for a game with a
-// clear date.
-export const gameStatus = (game: GameEntry) =>
-  game.data.status ?? (game.data.cleared ? ("Cleared" as const) : undefined);
+export type GameStatus = keyof typeof gameStampClass;
 
-// "46/50 achievements", or nothing when the count is unknown or complete
-// (a complete set shows the trophy mark instead).
-export const gameAchievements = ({
-  achievements,
-  achievementsUnlocked: unlocked,
-  achievementsTotal: total,
-}: {
-  achievements: boolean;
-  achievementsUnlocked?: number;
-  achievementsTotal?: number;
-}) =>
-  !achievements && unlocked !== undefined && total ? `${unlocked}/${total} achievements` : "";
+// The status stamp. Playing and Dropped come from the file; otherwise a
+// complete set reads "100% Achievements" (it implies Cleared), and a game
+// with a clear date, or `status: "Cleared"`, reads Cleared.
+export const gameStatus = ({ data }: GameEntry): GameStatus | undefined => {
+  if (data.status === "Playing" || data.status === "Dropped") return data.status;
+  if (data.achievements) return "100% Achievements";
+  if (data.status === "Cleared" || data.cleared) return "Cleared";
+  return undefined;
+};
 
-// All-time hours, as Steam reports them, e.g. "1,010 h all time".
-// Steam counts in minutes, so 0 means a few minutes at most.
-export const gameHours = (hours: number) =>
-  `${hours > 0 ? hours.toLocaleString("en-US", { maximumFractionDigits: 1 }) : "<0.1"} h all time`;
+// Share of achievements or trophies earned, 0 to 1 (the better platform);
+// undefined when there are none to count.
+export const gameProgress = ({ data }: GameEntry) => {
+  const parts = [
+    data.achievementsTotal ? (data.achievementsUnlocked ?? 0) / data.achievementsTotal : undefined,
+    data.trophiesTotal ? (data.trophiesEarned ?? 0) / data.trophiesTotal : undefined,
+  ].filter((part) => part !== undefined);
+  return parts.length ? Math.max(...parts) : undefined;
+};

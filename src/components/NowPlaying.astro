@@ -1,0 +1,64 @@
+---
+// Now playing, at the top of the Side Quests page: the games whose status is
+// Playing, as the same cards the game log uses. Renders nothing when none is.
+import {
+  gameCover,
+  gameHref,
+  gameSpan,
+  gameStatus,
+  getGames,
+} from "../lib/content";
+
+interface Props {
+  /** Animation order of the first element (see `.enter`). */
+  start?: number;
+}
+
+const { start = 2 } = Astro.props;
+
+const games = (await getGames())
+  .filter((game) => gameStatus(game) === "Playing")
+  .sort(
+    (a, b) =>
+      (b.data.share ?? -1) - (a.data.share ?? -1) || a.data.name.localeCompare(b.data.name),
+  );
+---
+
+{
+  games.length > 0 && (
+    <section class="nowp" aria-labelledby="nowp-title">
+      <h2 id="nowp-title" class="nowp__title label enter" style={`--i:${start}`}>
+        Now playing <span>{`// ${games.length} ${games.length === 1 ? "game" : "games"}`}</span>
+      </h2>
+
+      <ul class="nowp__games enter" style={`--i:${start + 1}`}>
+        {games.map((game) => (
+          <li>
+            <a
+              class:list={["glog__game", gameCover(game) && "glog__game--cover"]}
+              href={gameHref(game)}
+            >
+              {gameCover(game) && (
+                <span class="glog__cover">
+                  <img src={gameCover(game)} alt="" width="460" height="215" />
+                </span>
+              )}
+              <span class="glog__info">
+                <span class="glog__head">
+                  <span class="glog__name display">{game.data.name}</span>
+                  <span class="stamp glog__stamp stamp--solid">Playing</span>
+                </span>
+                <span class="glog__meta">
+                  {gameSpan(game) && <span>{gameSpan(game)}</span>}
+                  {game.data.platform && <span>{game.data.platform}</span>}
+                </span>
+                {game.data.note && <span class="glog__note">{game.data.note}</span>}
+              </span>
+              <span class="glog__go" aria-hidden="true">▶</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

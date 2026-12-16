@@ -6,7 +6,6 @@ clearedBy: "The Usurpation of Fire"
 perfected: 2026-01-17
 achievements: true
 platform: "Steam"
-hours: 49
 achievementsUnlocked: 43
 achievementsTotal: 43
 steam: 374320
