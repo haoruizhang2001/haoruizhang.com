@@ -1,5 +1,5 @@
 ---
-name: "Uncharted 2: Among Thieves Remastered"
+name: "Uncharted 2: Among Thieves"
 year: 2020
 cleared: 2020-08-21
 clearedBy: "Charted! - Easy"

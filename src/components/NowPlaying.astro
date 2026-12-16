@@ -45,7 +45,7 @@ const games = (await getGames())
               )}
               <span class="glog__info">
                 <span class="glog__head">
-                  <span class="glog__name display">{game.data.name}</span>
+                  <span class="glog__name display" title={game.data.name}>{game.data.name}</span>
                   <span class="stamp glog__stamp stamp--solid">Playing</span>
                 </span>
                 <span class="glog__meta">

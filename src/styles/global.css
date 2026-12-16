@@ -1758,22 +1758,27 @@ kbd {
   padding: 14px 22px 14px 22px;
 }
 
+/* Name and stamp on one line: a name too long for it ends in an ellipsis
+   (the full name is on the game page). */
 .glog__head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
 }
 
 .glog__name {
+  min-width: 0;
+  overflow: hidden;
   font-size: clamp(1.3rem, 2.4vw, 1.8rem);
-  line-height: 1.05;
+  line-height: 1.15;
+  text-overflow: ellipsis;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
-
 .glog__stamp {
+  flex-shrink: 0;
   font-size: 1rem;
   border-width: 2px;
   rotate: -5deg;
@@ -2315,6 +2320,16 @@ kbd {
 /* Small screens                                                       */
 /* ------------------------------------------------------------------ */
 @media (max-width: 900px) {
+  /* Narrow cards: the stamp goes under the name, which keeps the full width. */
+  .glog__head {
+    flex-wrap: wrap;
+  }
+
+  .glog__name {
+    flex-basis: 100%;
+    font-size: 1.15rem;
+  }
+
   .title {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
