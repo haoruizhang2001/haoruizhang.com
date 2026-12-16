@@ -1,0 +1,27 @@
+---
+// All-time hours as a skewed bar on a fixed 0–HOURS_SCALE scale. Above the
+// scale the bar is full and marked MAX, so one very long game does not
+// shrink every other bar to a sliver.
+import { HOURS_SCALE, hoursText } from "../lib/content";
+
+interface Props {
+  hours: number;
+  /** sm: under a small cover; md: on a timeline card; lg: on a game page. */
+  size?: "sm" | "md" | "lg";
+}
+
+const { hours, size = "md" } = Astro.props;
+const over = hours > HOURS_SCALE;
+// A sliver stays visible for games played a few minutes.
+const width = over ? 100 : Math.max((hours / HOURS_SCALE) * 100, 1.5);
+---
+
+<span class:list={["hbar", `hbar--${size}`, over && "hbar--over"]}>
+  <span class="hbar__track" aria-hidden="true">
+    <span class="hbar__fill" style={`width:${width.toFixed(1)}%`}></span>
+    {over && <span class="hbar__max">MAX</span>}
+  </span>
+  <span class="hbar__label">
+    <b>{hoursText(hours)}</b> h{size !== "sm" && " all time"}
+  </span>
+</span>
