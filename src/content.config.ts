@@ -73,6 +73,10 @@ const games = defineCollection({
       // All-time play time in hours (Steam has no per-year hours). Filled by
       // scripts/steam-hours.mjs for games with a `steam` ID.
       hours: z.number().optional(),
+      // Steam achievements unlocked, out of the game's total. Shown as
+      // "46/50 achievements" when not every one is unlocked.
+      achievementsUnlocked: z.number().int().optional(),
+      achievementsTotal: z.number().int().optional(),
       // Out of 10.
       rating: z.number().min(0).max(10).optional(),
       // One line, shown on the Side Quests page and under the title.
